@@ -55,10 +55,10 @@ dialog::backdrop{background:#0008}
 #ts{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:6px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw}
 #ts.on{opacity:1}
 .lg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.lab{display:flex;gap:2mm;align-items:center;width:62mm;height:30mm;padding:2mm;border:1px dashed var(--ln);background:#fff;color:#000;box-sizing:border-box;break-inside:avoid;overflow:hidden}
-.lab svg{width:24mm;height:24mm;flex:none}.lab div{font-size:9pt;line-height:1.25;word-break:break-word}.lab b{display:block;font-size:8pt}
-.lab input{align-self:flex-start}.lab.off{opacity:.35}
-@media print{body{background:#fff;color:#000}header,.np,button,input,select,#ts{display:none!important}.lab input{display:none!important}.lab{border-color:#999}.lab.off{display:none}main{padding:0;max-width:none}.box{border:0;padding:0}.tw{max-height:none;overflow:visible}th{position:static}.lg{gap:0}}
+.lab{display:flex;gap:2mm;align-items:center;width:var(--lw,62mm);height:var(--lh,30mm);padding:2mm;border:1px dashed var(--ln);background:#fff;color:#000;box-sizing:border-box;break-inside:avoid;overflow:hidden}
+.lab svg{width:calc(var(--lh,30mm) - 6mm);height:calc(var(--lh,30mm) - 6mm);flex:none}.lab div{font-size:9pt;line-height:1.25;word-break:break-word}.lab b{display:block;font-size:8pt}
+.lab input{align-self:flex-start}.lab.off{opacity:.35}.lg{page:lab}.sz input{width:70px}
+@media print{body{background:#fff;color:#000}header,.np,button,input,select,#ts{display:none!important}.lab input{display:none!important}.lab{border-color:#999}.lab.off{display:none}main{padding:0;margin:0!important;max-width:none}.box{border:0;padding:0}.tw{max-height:none;overflow:visible}th{position:static}.lg{gap:0;display:block;margin:0!important}.lab{border:0!important;margin:0;padding:1mm 2mm}.lab~.lab{break-before:page}}
 </style>
 </head>
 <body>
@@ -187,9 +187,13 @@ function labels(ids){LB=ids;LBS=new Set(ids);tab='lb';T('#nav').innerHTML=TABS.f
 const A=s=>[...document.querySelectorAll(s)];
 V.lb=()=>{
  const pm=Object.fromEntries(S.pcs.map(p=>[p[0],p]));
- v.innerHTML=`<div class="box np"><div class="bar"><b>ป้าย QR ${LB.length} ใบ</b><button id="sa">เลือกทั้งหมด</button><button id="sn">ไม่เลือกเลย</button><span id="sc" class="mut"></span></div><p class="mut">ติ๊กเฉพาะชิ้นที่ต้องการพิมพ์ แล้วใช้ ปุ่ม "พิมพ์ / PDF" ด้านบน เพื่อพิมพ์ป้ายที่เลือกเท่านั้น</p></div>
+ v.innerHTML=`<div class="box np"><div class="bar"><b>ป้าย QR ${LB.length} ใบ</b><button id="sa">เลือกทั้งหมด</button><button id="sn">ไม่เลือกเลย</button><span id="sc" class="mut"></span> <span class="sz">ขนาดป้าย กว้าง <input id="lw" type="number" min="20" max="118" step="1"> × สูง <input id="lh" type="number" min="15" max="100" step="1"> มม.</span></div><p class="mut">ติ๊กเฉพาะชิ้นที่ต้องการพิมพ์ แล้วใช้ ปุ่ม "พิมพ์ / PDF" ด้านบน เพื่อพิมพ์ป้ายที่เลือกเท่านั้น</p></div>
  <div class="lg">${LB.map(id=>{const p=pm[id];return p?`<div class="lab" data-i="${esc(id)}"><input type="checkbox" checked>${qr(id)}<div>${esc(nm(p[1]))}<b>${esc(id)}</b></div></div>`:''}).join('')}</div>`;
- const up=()=>{A('.lab').forEach(l=>l.classList.toggle('off',!l.querySelector('input').checked));T('#sc').textContent='เลือก '+A('.lab input:checked').length+' ใบ'};
+ const LS=(()=>{try{return JSON.parse(localStorage.getItem('lblsz'))||{}}catch(e){return{}}})();
+ T('#lw').value=LS.w||62;T('#lh').value=LS.h||30;
+ const ap=()=>{const w=Math.max(20,+T('#lw').value||62),h=Math.max(15,+T('#lh').value||30);document.documentElement.style.setProperty('--lw',w+'mm');document.documentElement.style.setProperty('--lh',h+'mm');let s=T('#pgs');if(!s){s=document.createElement('style');s.id='pgs';document.head.appendChild(s)}s.textContent='@page lab{size:'+w+'mm '+h+'mm;margin:0}';try{localStorage.setItem('lblsz',JSON.stringify({w,h}))}catch(e){}};
+ T('#lw').onchange=T('#lh').onchange=ap;ap();
+ const up=()=>{const ls=A('.lab');ls.forEach(l=>l.classList.remove('lst'));const on=ls.filter(l=>l.querySelector('input').checked);if(on.length)on[on.length-1].classList.add('lst');ls.forEach(l=>l.classList.toggle('off',!l.querySelector('input').checked));T('#sc').textContent='เลือก '+A('.lab input:checked').length+' ใบ'};
  A('.lab input').forEach(i=>i.onchange=up);up();
  T('#sa').onclick=()=>{A('.lab input').forEach(i=>i.checked=true);up()};T('#sn').onclick=()=>{A('.lab input').forEach(i=>i.checked=false);up()}};
 function nextId(c){let mx=0;S.pcs.forEach(p=>{if(p[1]==c)mx=Math.max(mx,+p[0].slice(c.length+1)||0)});return c+'-'+String(mx+1).padStart(4,0)}
