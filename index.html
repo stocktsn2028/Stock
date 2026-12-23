@@ -56,7 +56,7 @@ dialog::backdrop{background:#0008}
 #ts.on{opacity:1}
 .lg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .lab{display:flex;gap:2mm;align-items:center;width:var(--lw,62mm);height:var(--lh,30mm);padding:2mm;border:1px dashed var(--ln);background:#fff;color:#000;box-sizing:border-box;break-inside:avoid;overflow:hidden}
-.lab svg{width:calc(var(--lh,30mm) - 6mm);height:calc(var(--lh,30mm) - 6mm);flex:none}.lab div{font-size:9pt;line-height:1.25;word-break:break-word}.lab b{display:block;font-size:8pt}
+.lab svg{width:calc(var(--lh,30mm) - 6mm);height:calc(var(--lh,30mm) - 6mm);flex:none}.lab div{font-size:9pt;line-height:1.25;word-break:break-word}.lab b{display:block;font-size:8pt}.lab small{display:block;font-size:7pt;color:#444}
 .lab input{align-self:flex-start}.lab.off{opacity:.35}
 body.auth header{display:none}body.auth main{max-width:none;padding:0}
 body.auth{background:radial-gradient(1100px 520px at 12% -8%,var(--acs),transparent 62%),radial-gradient(900px 480px at 100% 108%,var(--acs),transparent 60%),var(--bg)}
@@ -198,14 +198,33 @@ V.st=()=>{
   A('.qb').forEach(b=>b.onclick=()=>{const ids=S.pcs.filter(p=>!p[7]&&p[1]==b.dataset.c).map(p=>p[0]);ids.length?labels(ids):toast('รหัสนี้ไม่มีของในคลัง')})}
 };
 function item(c){
- const it=S.items[c],o=stock()[c]||{q:0,v:0},ps=S.pcs.filter(p=>p[1]==c&&!p[7]).sort((a,b)=>a[3]<b[3]?-1:1);
+ const PA=typeof ADM==='undefined'||ADM,it=S.items[c],o=stock()[c]||{q:0,v:0},ps=S.pcs.filter(p=>p[1]==c&&!p[7]).sort((a,b)=>a[3]<b[3]?-1:1);
  T('#dl').innerHTML=`<label style="font-size:13px">ชื่ออะไหล่ (แก้ได้)<input id="nn" ${ADM?'':'disabled'} value="${esc(it.n)}" style="font-size:18px;font-weight:600;width:100%"></label><div class="mut">${esc(c)} · แหล่ง ${esc(it.s)} · คงเหลือ ${nf(o.q)} ${esc(it.u)} · ทุน ${rng(o)} ${tag(st(o.q,it.m))}</div>
  <form><label>จุดสั่งซื้อ (${esc(it.u)})<input id="mn" ${ADM?'':'disabled'} type="number" min="0" step="any" value="${it.m}"></label><label>ราคาขายต่อหน่วย (บาท)<input id="pp" ${ADM?'':'disabled'} type="number" min="0" step="any" value="${it.p||''}"></label></form>
- <h3>ชิ้นที่เหลือในคลัง (${ps.length})</h3><div class="tw" style="max-height:260px"><table><tr><th>เลขชิ้น<th>ล็อต<th>วันที่รับ<th class="n">จำนวน<th class="n">ทุน</tr>${ps.map(p=>`<tr><td>${esc(p[0])}<td>${esc(p[2])}<td>${fd(p[3])}<td class="n">${nf(p[5])}<td class="n">${nf(p[6])}</tr>`).join('')||'<tr><td colspan=5 class="mut">ไม่มีของคงเหลือ</td></tr>'}</table></div>
+ <h3>ชิ้นที่เหลือในคลัง (${ps.length})</h3><div class="tw" style="max-height:260px"><table><tr><th>เลขชิ้น<th>ล็อต<th>วันที่รับ<th class="n">จำนวน<th class="n">ทุน${PA?'<th>':''}</tr>${ps.map(p=>`<tr><td>${esc(p[0])}<td>${esc(p[2])}<td>${fd(p[3])}<td class="n">${nf(p[5])}<td class="n">${nf(p[6])}${PA?`<td><button class="pe" data-i="${esc(p[0])}">✏ แก้</button>`:''}</tr>`).join('')||'<tr><td colspan=6 class="mut">ไม่มีของคงเหลือ</td></tr>'}</table></div><div id="pf"></div>
  <p><button id="lq">พิมพ์ป้าย QR ของรหัสนี้</button> <button id="cl">ปิด</button></p>`;
  T('#nn').onchange=e=>{const n=e.target.value.trim();if(!n){e.target.value=it.n;return toast('ชื่อห้ามว่าง')}it.n=n;save();toast('บันทึกชื่อแล้ว')};
  T('#mn').onchange=e=>{it.m=Math.max(0,+e.target.value||0);save();toast('บันทึกจุดสั่งซื้อแล้ว')};
  T('#pp').onchange=e=>{it.p=Math.max(0,+e.target.value||0);save();toast('บันทึกราคาขายแล้ว')};
+ A('.pe').forEach(b=>b.onclick=()=>{const p=S.pcs.find(x=>x[0]==b.dataset.i);if(!p)return;
+  T('#pf').innerHTML=`<div class="box" style="margin-top:8px"><b>แก้ไขชิ้น ${esc(p[0])}</b><form style="display:flex;gap:8px;flex-wrap:wrap;align-items:end"><label>เลขชิ้น<input id="pei" value="${esc(p[0])}"></label><label>ล็อต<input id="pel" value="${esc(p[2]||'')}"></label><button type="button" class="p" id="pes">บันทึก</button><button type="button" id="pex">ยกเลิก</button></form><p class="mut">แก้แล้วประวัติการรับเข้า/เบิกของชิ้นนี้เปลี่ยนตามด้วย ป้าย QR เดิมที่พิมพ์ไปแล้วจะสแกนไม่เจอ ต้องพิมพ์ป้ายใหม่</p></div>`;
+  T('#pex').onclick=()=>{T('#pf').innerHTML=''};
+  T('#pes').onclick=async()=>{const ni=T('#pei').value.trim().toUpperCase(),nl=T('#pel').value.trim();if(!ni)return toast('เลขชิ้นห้ามว่าง');
+   if(ni==p[0]&&nl==(p[2]||''))return T('#pf').innerHTML='';
+   if(ni!=p[0]&&S.pcs.some(x=>x[0]==ni))return toast('มีเลขชิ้นนี้อยู่แล้ว ใช้ซ้ำไม่ได้');
+   const old=p[0];
+   try{
+    if(typeof sb!=='undefined'){
+     if(ni!=old){const{data:ex,error:e0}=await sb.from('pieces').select('id').eq('id',ni);if(e0)throw e0;if(ex&&ex.length)return toast('มีเลขชิ้นนี้อยู่แล้ว ใช้ซ้ำไม่ได้');
+      const{error:e1}=await sb.from('pieces').insert(dP([ni,p[1],nl,p[3],p[4],p[5],p[6],p[7]]));if(e1)throw e1;
+      const{error:e2}=await sb.from('movements').update({piece_id:ni,lot:nl}).eq('piece_id',old);if(e2)throw e2;
+      const{error:e3}=await sb.from('pieces').delete().eq('id',old);if(e3)throw e3}
+     else{const{error:e1}=await sb.from('pieces').update({lot:nl}).eq('id',old);if(e1)throw e1;
+      const{error:e2}=await sb.from('movements').update({lot:nl}).eq('piece_id',old);if(e2)throw e2}
+     await loadAll()}
+    else{S.mv.forEach(m=>{if(m[4]==old){m[4]=ni;m[3]=nl}});p[0]=ni;p[2]=nl;save()}
+   }catch(e){console.error(e);return toast('แก้ไขไม่สำเร็จ: '+(e&&e.message||e))}
+   toast('แก้ไขชิ้นเรียบร้อย');item(c)}});
  T('#lq').onclick=()=>{T('#dl').close();ps.length?labels(ps.map(p=>p[0])):toast('ไม่มีชิ้นในคลัง')};
  T('#cl').onclick=()=>{T('#dl').close();go(tab)};T('#dl').showModal()}
 T('#dl').onclick=e=>{if(e.target==T('#dl'))e.target.close()};
@@ -214,7 +233,7 @@ const A=s=>[...document.querySelectorAll(s)];
 V.lb=()=>{
  const pm=Object.fromEntries(S.pcs.map(p=>[p[0],p]));
  v.innerHTML=`<div class="box np"><div class="bar"><b>ป้าย QR ${LB.length} ใบ</b><button id="sa">เลือกทั้งหมด</button><button id="sn">ไม่เลือกเลย</button><button class="p" id="pb">🖨 พิมพ์ป้าย QR</button><span id="sc" class="mut"></span> <span class="sz">ขนาดป้าย กว้าง <input id="lw" type="number" min="20" max="118" step="1"> × สูง <input id="lh" type="number" min="15" max="100" step="1"> มม.</span></div><p class="mut">ติ๊กเฉพาะชิ้นที่ต้องการพิมพ์ ตั้งขนาดป้ายให้ตรงสติกเกอร์ แล้วกดปุ่ม "พิมพ์ป้าย QR"</p></div>
- <div class="lg">${LB.map(id=>{const p=pm[id];return p?`<div class="lab" data-i="${esc(id)}"><input type="checkbox" checked>${qr(id)}<div>${esc(nm(p[1]))}<b>${esc(id)}</b></div></div>`:''}).join('')}</div>`;
+ <div class="lg">${LB.map(id=>{const p=pm[id];return p?`<div class="lab" data-i="${esc(id)}"><input type="checkbox" checked>${qr(id)}<div>${esc(nm(p[1]))}<b>${esc(id)}</b>${id.startsWith(p[1])?'':`<small>${esc(p[1])}</small>`}</div></div>`:''}).join('')}</div>`;
  const LS=(()=>{try{return JSON.parse(localStorage.getItem('lblsz'))||{}}catch(e){return{}}})();
  T('#lw').value=LS.w||62;T('#lh').value=LS.h||30;
  const ap=()=>{const w=Math.max(20,+T('#lw').value||62),h=Math.max(15,+T('#lh').value||30);document.documentElement.style.setProperty('--lw',w+'mm');document.documentElement.style.setProperty('--lh',h+'mm');let s=T('#pgs');if(!s){s=document.createElement('style');s.id='pgs';document.head.appendChild(s)}s.textContent='@page lab{size:'+w+'mm '+h+'mm;margin:0}';try{localStorage.setItem('lblsz',JSON.stringify({w,h}))}catch(e){}};
@@ -222,10 +241,7 @@ V.lb=()=>{
  const up=()=>{const ls=A('.lab');ls.forEach(l=>l.classList.remove('lst'));const on=ls.filter(l=>l.querySelector('input').checked);if(on.length)on[on.length-1].classList.add('lst');ls.forEach(l=>l.classList.toggle('off',!l.querySelector('input').checked));T('#sc').textContent='เลือก '+A('.lab input:checked').length+' ใบ'};
  A('.lab input').forEach(i=>i.onchange=up);up();
  T('#sa').onclick=()=>{A('.lab input').forEach(i=>i.checked=true);up()};T('#sn').onclick=()=>{A('.lab input').forEach(i=>i.checked=false);up()}};
-function nextId(c){let mx=0;S.pcs.forEach(p=>{if(p[1]==c)mx=Math.max(mx,+p[0].slice(c.length+1)||0)});return c+'-'+String(mx+1).padStart(4,0)}
-function nextLot(){const d=new Date(),ym=yy(d.getFullYear())+String(d.getMonth()+1).padStart(2,0);let mx=0;
- S.pcs.forEach(p=>{const x=/^L(\d{4})-(\d+)$/.exec(p[2]);if(x&&x[1]==ym)mx=Math.max(mx,+x[2])});return'L'+ym+'-'+String(mx+1).padStart(4,0)}
-V.io=()=>{
+function nextPid(d){const[y,m]=d.split('-'),ym=yy(y)+m;let mx=0;S.pcs.forEach(p=>{const x=/^(\d{4})\/(\d+)$/.exec(p[0]);if(x&&x[1]==ym)mx=Math.max(mx,+x[2])});return ym+'/'+String(mx+1).padStart(3,0)} V.io=()=>{
  const m=window.IOM||'out',K=window.IOK||'old';
  v.innerHTML=`<div class="box"><div class="seg bar"><button data-m="out">เบิกออก</button><button data-m="in">รับเข้า</button></div>${m=='in'?`<div class="seg bar" style="margin-top:8px"><button data-k="old" class="${K=='old'?'on':''}">อะไหล่เดิม</button><button data-k="new" class="${K=='new'?'on':''}">อะไหล่ใหม่</button></div>`:''}
  <form id="f" data-m="${m}"><label class="wide">รหัสอะไหล่<input id="fc" list="cl" required autocomplete="off" placeholder="พิมพ์รหัสหรือชื่อ"></label><datalist id="cl">${Object.keys(S.items).sort().map(c=>`<option value="${esc(c)}">${esc(S.items[c].n)}`).join('')}</datalist>
@@ -259,9 +275,9 @@ V.io=()=>{
    S.mv.unshift(...rows);save();toast('บันทึกการเบิก '+ids.length+' ชิ้น');V.io();
   }else{
    if(!(+T('#fq').value>0))return toast('กรอกจำนวน');if(K=='new'){if(!c)return toast('กรอกรหัสอะไหล่ใหม่');if(it)return toast('รหัสนี้มีอยู่แล้ว เลือกอะไหล่เดิมแทน');const n=T('#fn').value.trim();if(!n)return toast('กรอกชื่ออะไหล่ใหม่');it=S.items[c]={n,u:T('#fu').value.trim()||'ชิ้น',s:T('#fo').value,m:1,p:0}}else if(!it)return toast('ไม่พบรหัสนี้ ถ้าเป็นรหัสใหม่ให้เลือกอะไหล่ใหม่');
-   const q=+T('#fq').value;if(!(q>0))return toast('กรอกจำนวน');const lot=nextLot(),k=+T('#fk').value||0,org=T('#fo').value,n=Math.floor(q),rem=R(q-n),ids=[];
-   const add=x=>{const id=nextId(c);S.pcs.push([id,c,lot,d,org,x,k,0]);S.mv.unshift([d,'รับเข้า',c,lot,id,x,k,'คลัง','',0,'',null,by]);ids.push(id)};
-   for(let i=0;i<n;i++)add(1);if(rem>0)add(rem);if(T('#fs').value!=='')it.p=+T('#fs').value||0;save();toast('รับเข้า '+ids.length+' ชิ้น ล็อต '+lot);labels(ids)}
+   const q=+T('#fq').value;if(!(q>0))return toast('กรอกจำนวน');const k=+T('#fk').value||0,org=T('#fo').value,n=Math.floor(q),rem=R(q-n),ids=[];
+   const add=x=>{const id=nextPid(d);S.pcs.push([id,c,id,d,org,x,k,0]);S.mv.unshift([d,'รับเข้า',c,id,id,x,k,'คลัง','',0,'',null,by]);ids.push(id)};
+   for(let i=0;i<n;i++)add(1);if(rem>0)add(rem);if(T('#fs').value!=='')it.p=+T('#fs').value||0;save();toast('รับเข้า '+ids.length+' ชิ้น เลขล็อต '+ids[0]+(ids.length>1?' ถึง '+ids[ids.length-1]:''));labels(ids)}
  };
 };
 const newQ=()=>({cust:'',date:today(),lines:[],disc:0,vat:false});
