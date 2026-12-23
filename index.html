@@ -80,6 +80,17 @@ body.auth::before{opacity:1}
 @media (min-width:860px){body.auth::before{background:var(--dw) right bottom/auto 100% no-repeat,linear-gradient(to bottom,transparent 81.2%,#cfe0dd 81.2%)}}@media (max-width:859px){body.auth::before{background-size:auto 58%;background-position:62% 0}}
 .cg{background:rgba(46,160,67,.18)}.cr{background:rgba(220,60,50,.16)}.hx .hr{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:8px 0;border-bottom:1px solid var(--ln)}.hx .hr:last-child{border-bottom:0}.hx .hr>b{min-width:96px;color:var(--mut);font-weight:500;font-size:13px}.pf button.on{background:var(--ac);color:var(--sf);border-color:var(--ac)}.lg{page:lab}.sz input{width:70px}
 @media print{body{background:#fff;color:#000}header,.np,button,input,select,#ts{display:none!important}.lab input{display:none!important}.lab{border-color:#999}.lab.off{display:none}main{padding:0;margin:0!important;max-width:none}.box{border:0;padding:0}.tw{max-height:none;overflow:visible}th{position:static}.lg{gap:0;display:block;margin:0!important}.lab{border:0!important;margin:0;padding:1mm 2mm}.lab~.lab{break-before:page}}
+/*THEME-SAGE*/
+:root:root:root{--bg:#e4ecea;--sf:#fff;--ink:#1e3532;--mut:#56706c;--ln:#cbd9d6;--ac:#3f7f7a;--acs:#d5e5e2;--bad:#a8362f;--bads:#f3e0de;--warn:#855000;--wns:#f5ead2;color-scheme:light}
+body{background-color:var(--bg);background-image:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='260'%20height='260'%20viewBox='0%200%20260%20260'%3E%3Cg%20fill='none'%20stroke='%23356b66'%20stroke-opacity='.12'%20stroke-width='3'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%0A%3Cg%20transform='translate%2820%2022%29%20rotate%2840%2030%2032%29'%3E%3Cpath%20d='M18%204h8v10h8V4h8v14a12%2012%200%200%201-24%200z'/%3E%3Crect%20x='26'%20y='28'%20width='8'%20height='36'%20rx='4'/%3E%3C/g%3E%0A%3Cg%20transform='translate%28150%2014%29%20rotate%28-35%2030%2030%29'%3E%3Crect%20x='24'%20y='34'%20width='12'%20height='26'%20rx='5'/%3E%3Cpath%20d='M30%2034V8M27%208h6'/%3E%3C/g%3E%0A%3Cg%20transform='translate%28176%20140%29%20rotate%2830%2030%2032%29'%3E%3Crect%20x='10'%20y='4'%20width='40'%20height='15'%20rx='3'/%3E%3Crect%20x='27'%20y='19'%20width='6'%20height='44'%20rx='2'/%3E%3C/g%3E%0A%3Cg%20transform='translate%2836%20150%29'%3E%3Ccircle%20cx='30'%20cy='30'%20r='12'/%3E%3Ccircle%20cx='30'%20cy='30'%20r='4'/%3E%3Ccircle%20cx='30'%20cy='30'%20r='19'%20stroke-width='7'%20stroke-dasharray='7%209.9'/%3E%3C/g%3E%0A%3Cg%20transform='translate%28112%20100%29%20rotate%2815%2030%2030%29'%3E%3Cpolygon%20points='30%2C6%2050%2C18%2050%2C42%2030%2C54%2010%2C42%2010%2C18'/%3E%3Ccircle%20cx='30'%20cy='30'%20r='9'/%3E%3C/g%3E%0A%3Cg%20transform='translate%28110%20196%29%20rotate%28-25%2030%2030%29'%3E%3Cpath%20d='M22%204l-8%2022%2010%208%206-6%206%206%2010-8-8-22'/%3E%3Cpath%20d='M30%2034v22'/%3E%3C/g%3E%0A%3C/g%3E%3C/svg%3E");background-size:260px 260px}
+header{background:#ffffffe8;border-bottom:1px solid var(--ln)}
+.k,.box{background:#fffffff0;border-radius:12px;border-color:var(--ln)}
+.big{background:#3f7f7a;color:#fff;border-radius:14px;border:0}
+.big b,.big span,.k.big span{color:#fff}
+.pg{background:#fff4}.pg i{background:#fff}
+th{background:#fff}
+button.p,.seg button.on{color:#fff}
+tr[data-c]:hover{background:var(--acs)}
 </style>
 </head>
 <body>
@@ -282,6 +293,9 @@ function nextPid(d){const[y,m]=d.split('-'),ym=yy(y)+m;let mx=0;S.pcs.forEach(p=
    for(let i=0;i<n;i++)add(1);if(rem>0)add(rem);if(T('#fs').value!=='')it.p=+T('#fs').value||0;save();toast('รับเข้า '+ids.length+' ชิ้น เลขล็อต '+ids[0]+(ids.length>1?' ถึง '+ids[ids.length-1]:''));labels(ids)}
  };
 };
+{const _io=V.io;V.io=()=>{_io();const G=[];for(const r of S.mv){if(G.length>=10&&!(G[G.length-1]&&0))break;const g=G[G.length-1];if(g&&g[0]==r[0]&&g[1]==r[1]&&g[2]==r[2]&&g[7]==r[7]&&g[8]==r[8]&&g[9]==r[9]&&g[10]==r[10]&&g[12]==r[12]){g[5]=R(g[5]+r[5]);g.n++}else{if(G.length>=10)break;const x=r.slice();x.n=1;G.push(x)}}
+ const row=g=>`<tr class="${g[9]?'x':''}"><td>${fd(g[0])}<td>${g[1]=='เบิก'?'<span class="tag t1">เบิก</span>':'<span class="tag t2">รับเข้า</span>'}<td>${esc(g[2])}<td>${esc(nm(g[2]))}<td class="n">${nf(g[5])}${g.n>1?' <span class="mut">('+g.n+' ชิ้น)</span>':''}<td>${esc(g[1]=='เบิก'?[g[10],g[7]].filter(Boolean).join(' · '):'')}<td>${esc(g[8]||'')}<td>${esc(g[12]||'')}</tr>`;
+ v.insertAdjacentHTML('beforeend',`<div class="box"><h2>ประวัติล่าสุด ${G.length} รายการ</h2><div class="tw" style="max-height:none"><table><tr><th>วันที่<th>ประเภท<th>รหัส<th>ชื่ออะไหล่<th class="n">จำนวน<th>งาน / ลูกค้า<th>ผู้เบิก<th>บันทึกโดย</tr>${G.map(row).join('')||'<tr><td colspan=8 class="mut">ยังไม่มีรายการ</td></tr>'}</table></div></div>`)}}
 const newQ=()=>({cust:'',date:today(),lines:[],disc:0,vat:false});
 V.qt=()=>{
  S.qd=S.qd||newQ();S.qs=S.qs||[];S.co=S.co||'';
