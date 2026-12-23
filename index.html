@@ -199,13 +199,15 @@ V.st=()=>{
 };
 function item(c){
  const PA=typeof ADM==='undefined'||ADM,it=S.items[c],o=stock()[c]||{q:0,v:0},ps=S.pcs.filter(p=>p[1]==c&&!p[7]).sort((a,b)=>a[3]<b[3]?-1:1);
- T('#dl').innerHTML=`<label style="font-size:13px">ชื่ออะไหล่ (แก้ได้)<input id="nn" ${ADM?'':'disabled'} value="${esc(it.n)}" style="font-size:18px;font-weight:600;width:100%"></label><div class="mut">${esc(c)} · แหล่ง ${esc(it.s)} · คงเหลือ ${nf(o.q)} ${esc(it.u)} · ทุน ${rng(o)} ${tag(st(o.q,it.m))}</div>
- <form><label>จุดสั่งซื้อ (${esc(it.u)})<input id="mn" ${ADM?'':'disabled'} type="number" min="0" step="any" value="${it.m}"></label><label>ราคาขายต่อหน่วย (บาท)<input id="pp" ${ADM?'':'disabled'} type="number" min="0" step="any" value="${it.p||''}"></label></form>
+ T('#dl').innerHTML=`<label style="font-size:13px">ชื่ออะไหล่ (แก้ได้)<input id="nn" disabled value="${esc(it.n)}" style="font-size:18px;font-weight:600;width:100%"></label><div class="mut">${esc(c)} · แหล่ง ${esc(it.s)} · คงเหลือ ${nf(o.q)} ${esc(it.u)} · ทุน ${rng(o)} ${tag(st(o.q,it.m))}</div>
+ <form><label>จุดสั่งซื้อ (${esc(it.u)})<input id="mn" disabled type="number" min="0" step="any" value="${it.m}"></label><label>ราคาขายต่อหน่วย (บาท)<input id="pp" disabled type="number" min="0" step="any" value="${it.p||''}"></label></form>
  <h3>ชิ้นที่เหลือในคลัง (${ps.length})</h3><div class="tw" style="max-height:260px"><table><tr><th>เลขชิ้น<th>ล็อต<th>วันที่รับ<th class="n">จำนวน<th class="n">ทุน${PA?'<th>':''}</tr>${ps.map(p=>`<tr><td>${esc(p[0])}<td>${esc(p[2])}<td>${fd(p[3])}<td class="n">${nf(p[5])}<td class="n">${nf(p[6])}${PA?`<td><button class="pe" data-i="${esc(p[0])}">✏ แก้</button>`:''}</tr>`).join('')||'<tr><td colspan=6 class="mut">ไม่มีของคงเหลือ</td></tr>'}</table></div><div id="pf"></div>
+ ${PA?'<p id="eb"><button class="p" id="ed">✏ แก้ไขชื่อ/จุดสั่งซื้อ/ราคา</button><span id="eg" hidden><button class="p" id="es">บันทึก</button> <button id="ec">ยกเลิก</button></span></p>':''}
  <p><button id="lq">พิมพ์ป้าย QR ของรหัสนี้</button> <button id="cl">ปิด</button></p>`;
- T('#nn').onchange=e=>{const n=e.target.value.trim();if(!n){e.target.value=it.n;return toast('ชื่อห้ามว่าง')}it.n=n;save();toast('บันทึกชื่อแล้ว')};
- T('#mn').onchange=e=>{it.m=Math.max(0,+e.target.value||0);save();toast('บันทึกจุดสั่งซื้อแล้ว')};
- T('#pp').onchange=e=>{it.p=Math.max(0,+e.target.value||0);save();toast('บันทึกราคาขายแล้ว')};
+ if(PA){const fs=['#nn','#mn','#pp'].map(s=>T(s));
+  T('#ed').onclick=()=>{fs.forEach(x=>x.disabled=false);T('#ed').hidden=true;T('#eg').hidden=false;fs[0].focus();fs[0].select()};
+  T('#ec').onclick=()=>item(c);
+  T('#es').onclick=()=>{const n=fs[0].value.trim();if(!n)return toast('ชื่อห้ามว่าง');it.n=n;it.m=Math.max(0,+fs[1].value||0);it.p=Math.max(0,+fs[2].value||0);save();toast('บันทึกแล้ว');item(c)}}
  A('.pe').forEach(b=>b.onclick=()=>{const p=S.pcs.find(x=>x[0]==b.dataset.i);if(!p)return;
   T('#pf').innerHTML=`<div class="box" style="margin-top:8px"><b>แก้ไขชิ้น ${esc(p[0])}</b><form style="display:flex;gap:8px;flex-wrap:wrap;align-items:end"><label>เลขชิ้น<input id="pei" value="${esc(p[0])}"></label><label>ล็อต<input id="pel" value="${esc(p[2]||'')}"></label><button type="button" class="p" id="pes">บันทึก</button><button type="button" id="pex">ยกเลิก</button></form><p class="mut">แก้แล้วประวัติการรับเข้า/เบิกของชิ้นนี้เปลี่ยนตามด้วย ป้าย QR เดิมที่พิมพ์ไปแล้วจะสแกนไม่เจอ ต้องพิมพ์ป้ายใหม่</p></div>`;
   T('#pex').onclick=()=>{T('#pf').innerHTML=''};
@@ -228,11 +230,11 @@ function item(c){
  T('#lq').onclick=()=>{T('#dl').close();ps.length?labels(ps.map(p=>p[0])):toast('ไม่มีชิ้นในคลัง')};
  T('#cl').onclick=()=>{T('#dl').close();go(tab)};T('#dl').showModal()}
 T('#dl').onclick=e=>{if(e.target==T('#dl'))e.target.close()};
-function labels(ids){LB=ids;LBS=new Set(ids);tab='lb';T('#nav').innerHTML=TABS.filter(([k])=>ADM||k!='io').map(([k,n])=>`<button data-t="${k}">${n}</button>`).join('');V.lb()}
+let LBP='st';function labels(ids){if(tab!='lb')LBP=tab;LB=ids;LBS=new Set(ids);tab='lb';T('#nav').innerHTML=TABS.filter(([k])=>ADM||k!='io').map(([k,n])=>`<button data-t="${k}">${n}</button>`).join('');V.lb()}
 const A=s=>[...document.querySelectorAll(s)];
 V.lb=()=>{
  const pm=Object.fromEntries(S.pcs.map(p=>[p[0],p]));
- v.innerHTML=`<div class="box np"><div class="bar"><b>ป้าย QR ${LB.length} ใบ</b><button id="sa">เลือกทั้งหมด</button><button id="sn">ไม่เลือกเลย</button><button class="p" id="pb">🖨 พิมพ์ป้าย QR</button><span id="sc" class="mut"></span> <span class="sz">ขนาดป้าย กว้าง <input id="lw" type="number" min="20" max="118" step="1"> × สูง <input id="lh" type="number" min="15" max="100" step="1"> มม.</span></div><p class="mut">ติ๊กเฉพาะชิ้นที่ต้องการพิมพ์ ตั้งขนาดป้ายให้ตรงสติกเกอร์ แล้วกดปุ่ม "พิมพ์ป้าย QR"</p></div>
+ v.innerHTML=`<div class="box np"><div class="bar"><b>ป้าย QR ${LB.length} ใบ</b><button id="sa">เลือกทั้งหมด</button><button id="sn">ไม่เลือกเลย</button><button class="p" id="pb">🖨 พิมพ์ป้าย QR</button><button id="lx">✕ ปิดหน้าต่าง</button><span id="sc" class="mut"></span> <span class="sz">ขนาดป้าย กว้าง <input id="lw" type="number" min="20" max="118" step="1"> × สูง <input id="lh" type="number" min="15" max="100" step="1"> มม.</span></div><p class="mut">ติ๊กเฉพาะชิ้นที่ต้องการพิมพ์ ตั้งขนาดป้ายให้ตรงสติกเกอร์ แล้วกดปุ่ม "พิมพ์ป้าย QR"</p></div>
  <div class="lg">${LB.map(id=>{const p=pm[id];return p?`<div class="lab" data-i="${esc(id)}"><input type="checkbox" checked>${qr(id)}<div>${esc(nm(p[1]))}<b>${esc(id)}</b>${id.startsWith(p[1])?'':`<small>${esc(p[1])}</small>`}</div></div>`:''}).join('')}</div>`;
  const LS=(()=>{try{return JSON.parse(localStorage.getItem('lblsz'))||{}}catch(e){return{}}})();
  T('#lw').value=LS.w||62;T('#lh').value=LS.h||30;
@@ -240,7 +242,7 @@ V.lb=()=>{
  T('#lw').onchange=T('#lh').onchange=ap;ap();T('#pb').onclick=()=>{if(!A('.lab input:checked').length)return toast('ยังไม่ได้เลือกป้ายที่จะพิมพ์');window.print()};
  const up=()=>{const ls=A('.lab');ls.forEach(l=>l.classList.remove('lst'));const on=ls.filter(l=>l.querySelector('input').checked);if(on.length)on[on.length-1].classList.add('lst');ls.forEach(l=>l.classList.toggle('off',!l.querySelector('input').checked));T('#sc').textContent='เลือก '+A('.lab input:checked').length+' ใบ'};
  A('.lab input').forEach(i=>i.onchange=up);up();
- T('#sa').onclick=()=>{A('.lab input').forEach(i=>i.checked=true);up()};T('#sn').onclick=()=>{A('.lab input').forEach(i=>i.checked=false);up()}};
+ T('#lx').onclick=()=>go(LBP);T('#sa').onclick=()=>{A('.lab input').forEach(i=>i.checked=true);up()};T('#sn').onclick=()=>{A('.lab input').forEach(i=>i.checked=false);up()}};
 function nextPid(d){const[y,m]=d.split('-'),ym=yy(y)+m;let mx=0;S.pcs.forEach(p=>{const x=/^(\d{4})\/(\d+)$/.exec(p[0]);if(x&&x[1]==ym)mx=Math.max(mx,+x[2])});return ym+'/'+String(mx+1).padStart(3,0)} V.io=()=>{
  const m=window.IOM||'out',K=window.IOK||'old';
  v.innerHTML=`<div class="box"><div class="seg bar"><button data-m="out">เบิกออก</button><button data-m="in">รับเข้า</button></div>${m=='in'?`<div class="seg bar" style="margin-top:8px"><button data-k="old" class="${K=='old'?'on':''}">อะไหล่เดิม</button><button data-k="new" class="${K=='new'?'on':''}">อะไหล่ใหม่</button></div>`:''}
