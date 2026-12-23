@@ -124,10 +124,10 @@ async function fetchAll(t,order){let out=[],from=0;for(;;){let q=sb.from(t).sele
 async function loadAll(){
  const[it,pc,mv,cf,qs,ct]=await Promise.all([fetchAll('items',[['code',true]]),fetchAll('pieces',[['id',true]]),fetchAll('movements',[['mv_date',false],['ord',false]]),fetchAll('settings',[['key',true]]),fetchAll('quotes',[['created_at',false]]),fetchAll('counts',[['created_at',false]])]);
  S.items=Object.fromEntries(it.map(rI));S.pcs=pc.map(rP);S.mv=mv.map(rM);
- const cfg=Object.fromEntries(cf.map(r=>[r.key,r.value]));S.tg=+cfg.target||0;S.co=cfg.company||'';
+ const cfg=Object.fromEntries(cf.map(r=>[r.key,r.value]));S.tg=+cfg.target||0;S.co=cfg.company||'';S.cu=(cfg.customers&&typeof cfg.customers=='object')?cfg.customers:{};
  S.qs=qs.map(r=>Object.assign({},r.data,{id:r.id}));S.cnt=ct.map(r=>Object.assign({},r.data,{id:r.id}));
  SENT=new Set([...S.qs,...S.cnt].map(x=>x.id));DEL.q=[];DEL.c=[];
- SNAP={it:{},pc:{},cfg:JSON.stringify([S.tg,S.co])};for(const c in S.items)SNAP.it[c]=JSON.stringify(S.items[c]);S.pcs.forEach(p=>SNAP.pc[p[0]]=JSON.stringify(p))}
+ SNAP={it:{},pc:{},cfg:JSON.stringify([S.tg,S.co,S.cu||{}])};for(const c in S.items)SNAP.it[c]=JSON.stringify(S.items[c]);S.pcs.forEach(p=>SNAP.pc[p[0]]=JSON.stringify(p))}
 async function sync(){
  const ins=async(t,rows)=>{for(let i=0;i<rows.length;i+=500){const{error}=await sb.from(t).insert(rows.slice(i,i+500));if(error)throw error}};
  const ups=async(t,rows,k)=>{for(let i=0;i<rows.length;i+=500){const{error}=await sb.from(t).upsert(rows.slice(i,i+500),{onConflict:k});if(error)throw error}};
@@ -140,7 +140,7 @@ async function sync(){
  const nw=S.mv.filter(r=>r.id==null);let base=Date.now();for(let i=nw.length-1;i>=0;i--){nw[i].id=crypto.randomUUID();nw[i].ord=base++}
  const wm=S.mv.filter(r=>r._s!==JSON.stringify(r));
  if(wm.length){await ups('movements',wm.map(r=>({...dM(r),id:r.id,ord:r.ord})),'id');wm.forEach(r=>r._s=JSON.stringify(r))}
- const cf=JSON.stringify([S.tg,S.co]);if(cf!==SNAP.cfg){await ups('settings',[{key:'target',value:S.tg||0},{key:'company',value:S.co||''}],'key');SNAP.cfg=cf}
+ const cf=JSON.stringify([S.tg,S.co,S.cu||{}]);if(cf!==SNAP.cfg){await ups('settings',[{key:'target',value:S.tg||0},{key:'company',value:S.co||''},{key:'customers',value:S.cu||{}}],'key');SNAP.cfg=cf}
  for(const[t,arr]of[['quotes',S.qs],['counts',S.cnt]]){const n=arr.filter(x=>!x.id||!SENT.has(x.id));if(n.length){n.forEach(x=>{if(!x.id)x.id=crypto.randomUUID()});await ins(t,n.map(x=>{const{id,...d}=x;return{id,data:d}}));n.forEach(x=>SENT.add(x.id))}}
  if(DEL.q.length){const{error}=await sb.from('quotes').delete().in('id',DEL.q);if(error)throw error;DEL.q=[]}
  if(DEL.c.length){const{error}=await sb.from('counts').delete().in('id',DEL.c);if(error)throw error;DEL.c=[]}}
@@ -296,6 +296,20 @@ function nextPid(d){const[y,m]=d.split('-'),ym=yy(y)+m;let mx=0;S.pcs.forEach(p=
 {const _io=V.io;V.io=()=>{_io();const G=[];for(const r of S.mv){if(G.length>=10&&!(G[G.length-1]&&0))break;const g=G[G.length-1];if(g&&g[0]==r[0]&&g[1]==r[1]&&g[2]==r[2]&&g[7]==r[7]&&g[8]==r[8]&&g[9]==r[9]&&g[10]==r[10]&&g[12]==r[12]){g[5]=R(g[5]+r[5]);g.n++}else{if(G.length>=10)break;const x=r.slice();x.n=1;G.push(x)}}
  const row=g=>`<tr class="${g[9]?'x':''}"><td>${fd(g[0])}<td>${g[1]=='เบิก'?'<span class="tag t1">เบิก</span>':'<span class="tag t2">รับเข้า</span>'}<td>${esc(g[2])}<td>${esc(nm(g[2]))}<td class="n">${nf(g[5])}${g.n>1?' <span class="mut">('+g.n+' ชิ้น)</span>':''}<td>${esc(g[1]=='เบิก'?[g[10],g[7]].filter(Boolean).join(' · '):'')}<td>${esc(g[8]||'')}<td>${esc(g[12]||'')}</tr>`;
  v.insertAdjacentHTML('beforeend',`<div class="box"><h2>ประวัติล่าสุด ${G.length} รายการ</h2><div class="tw" style="max-height:none"><table><tr><th>วันที่<th>ประเภท<th>รหัส<th>ชื่ออะไหล่<th class="n">จำนวน<th>งาน / ลูกค้า<th>ผู้เบิก<th>บันทึกโดย</tr>${G.map(row).join('')||'<tr><td colspan=8 class="mut">ยังไม่มีรายการ</td></tr>'}</table></div></div>`)}}
+{const _io2=V.io;V.io=()=>{_io2();S.cu=S.cu||{};const PA=typeof ADM==='undefined'||ADM,fd0=T('#fd');if(!fd0)return;
+ fd0.setAttribute('list','cu');fd0.insertAdjacentHTML('afterend','<datalist id="cu"></datalist>');
+ const names=j=>S.cu[j]||[],fillCu=()=>{T('#cu').innerHTML=names(T('#fj').value).map(n=>`<option value="${esc(n)}">`).join('')};
+ fillCu();
+ fd0.parentElement.insertAdjacentHTML('afterend',`<div class="o wide" id="cw">${PA?'<button type="button" id="cmb">👥 จัดการรายชื่อลูกค้า</button>':''}<div id="cmp"></div></div>`);
+ const panel=()=>{const j=T('#fj').value,box=T('#cmp');if(!box.innerHTML)return;
+  box.innerHTML=`<div class="box" style="margin-top:8px"><b>รายชื่อลูกค้า ประเภท: ${esc(j)}</b> <span class="mut">(${names(j).length} ราย)</span><p class="mut" style="margin:4px 0">พิมพ์ 1 ชื่อต่อ 1 บรรทัด วางหลายชื่อพร้อมกันได้ ตอนเบิกจะมีรายชื่อนี้ให้เลือก หรือจะพิมพ์ชื่อใหม่เองก็ได้</p><textarea id="cmt" rows="8" style="width:100%;box-sizing:border-box">${esc(names(j).join('\n'))}</textarea><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button type="button" class="p" id="cms">บันทึก</button><button type="button" id="cmh">เติมจากประวัติเดิม</button><button type="button" id="cmi">นำเข้าจากไฟล์</button><input type="file" id="cmf" accept=".json,application/json" hidden><button type="button" id="cmx">ปิด</button></div></div>`;
+  T('#cmx').onclick=()=>{box.innerHTML=''};
+  T('#cmi').onclick=()=>T('#cmf').click();
+  T('#cmf').onchange=async e=>{const fl=e.target.files[0];if(!fl)return;try{const d=JSON.parse(await fl.text());if(!d||typeof d!='object'||Array.isArray(d))throw 0;let n=0;for(const k in d){if(!Array.isArray(d[k]))continue;const s=new Set((S.cu[k]||[]).concat(d[k].map(x=>String(x).trim()).filter(Boolean)));n+=s.size-(S.cu[k]||[]).length;S.cu[k]=[...s].sort((a,b)=>a.localeCompare(b,'th'))}save();fillCu();toast('นำเข้ารายชื่อใหม่ '+n+' ราย');panel()}catch(x){toast('ไฟล์ไม่ถูกต้อง ใช้ไฟล์ customers.json ที่ได้รับ')}};
+  T('#cmh').onclick=()=>{const ex=new Set(T('#cmt').value.split('\n').map(s=>s.trim()).filter(Boolean));S.mv.forEach(r=>{if(r[1]=='เบิก'&&r[10]==j&&r[7]&&r[7]!='คลัง')ex.add(String(r[7]).trim())});T('#cmt').value=[...ex].sort((a,b)=>a.localeCompare(b,'th')).join('\n')};
+  T('#cms').onclick=()=>{S.cu[j]=[...new Set(T('#cmt').value.split('\n').map(s=>s.trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'th'));save();fillCu();toast('บันทึกรายชื่อลูกค้า '+S.cu[j].length+' ราย');panel()}};
+ if(PA)T('#cmb').onclick=()=>{const box=T('#cmp');if(box.innerHTML){box.innerHTML='';return}box.innerHTML=' ';panel()};
+ T('#fj').addEventListener('change',()=>{fillCu();panel()})}}
 const newQ=()=>({cust:'',date:today(),lines:[],disc:0,vat:false});
 V.qt=()=>{
  S.qd=S.qd||newQ();S.qs=S.qs||[];S.co=S.co||'';
