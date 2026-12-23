@@ -57,7 +57,22 @@ dialog::backdrop{background:#0008}
 .lg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .lab{display:flex;gap:2mm;align-items:center;width:var(--lw,62mm);height:var(--lh,30mm);padding:2mm;border:1px dashed var(--ln);background:#fff;color:#000;box-sizing:border-box;break-inside:avoid;overflow:hidden}
 .lab svg{width:calc(var(--lh,30mm) - 6mm);height:calc(var(--lh,30mm) - 6mm);flex:none}.lab div{font-size:9pt;line-height:1.25;word-break:break-word}.lab b{display:block;font-size:8pt}
-.lab input{align-self:flex-start}.lab.off{opacity:.35}.lg{page:lab}.sz input{width:70px}
+.lab input{align-self:flex-start}.lab.off{opacity:.35}
+body.auth header{display:none}body.auth main{max-width:none;padding:0}
+body.auth{background:radial-gradient(1100px 520px at 12% -8%,var(--acs),transparent 62%),radial-gradient(900px 480px at 100% 108%,var(--acs),transparent 60%),var(--bg)}
+.au{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px 18px}
+.au .cd{width:100%;max-width:400px;background:var(--sf);border:1px solid var(--ln);border-radius:22px;padding:34px 28px 26px;box-shadow:0 18px 50px rgba(15,40,45,.14)}
+.au .lg2{width:60px;height:60px;border-radius:18px;background:linear-gradient(145deg,var(--ac),#0b5e57);display:grid;place-items:center;margin:0 auto 16px;box-shadow:0 8px 20px rgba(15,118,110,.35)}
+.au .lg2 svg{width:32px;height:32px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.au h2{margin:0;text-align:center;font-size:22px;font-weight:600}.au .sub{margin:4px 0 0;text-align:center;color:var(--mut);font-size:14px}
+.au form{display:flex;flex-direction:column;gap:16px;margin-top:26px}.au label{font-size:13px;color:var(--mut);gap:6px}
+.au .fl{position:relative;display:block}.au .fl>svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:19px;height:19px;stroke:var(--mut);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.au input{box-sizing:border-box;height:50px;width:100%;padding:0 14px 0 44px;border-radius:12px;font-size:16px;background:var(--bg);border:1px solid var(--ln)}
+.au input:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 3px var(--acs);background:var(--sf)}
+.au .pw input{padding-right:48px}.au .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;padding:8px;cursor:pointer;color:var(--mut);display:grid;place-items:center}.au .eye svg{position:static;transform:none;width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.au .go{height:52px;margin-top:4px;border-radius:12px;font-size:16px;font-weight:600;background:linear-gradient(145deg,var(--ac),#0b5e57);color:#fff;border:0;cursor:pointer;box-shadow:0 8px 18px rgba(15,118,110,.3)}.au .go:active{transform:translateY(1px)}.au .go[disabled]{opacity:.7}
+.au .er{min-height:20px;margin:12px 0 0;text-align:center;font-size:14px;color:var(--bad)}.au .ft{margin:14px 0 0;text-align:center;font-size:12px;color:var(--mut)}
+.cg{background:rgba(46,160,67,.18)}.cr{background:rgba(220,60,50,.16)}.hx .hr{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:8px 0;border-bottom:1px solid var(--ln)}.hx .hr:last-child{border-bottom:0}.hx .hr>b{min-width:96px;color:var(--mut);font-weight:500;font-size:13px}.pf button.on{background:var(--ac);color:var(--sf);border-color:var(--ac)}.lg{page:lab}.sz input{width:70px}
 @media print{body{background:#fff;color:#000}header,.np,button,input,select,#ts{display:none!important}.lab input{display:none!important}.lab{border-color:#999}.lab.off{display:none}main{padding:0;margin:0!important;max-width:none}.box{border:0;padding:0}.tw{max-height:none;overflow:visible}th{position:static}.lg{gap:0;display:block;margin:0!important}.lab{border:0!important;margin:0;padding:1mm 2mm}.lab~.lab{break-before:page}}
 </style>
 </head>
@@ -80,7 +95,7 @@ const tag=s=>`<span class="tag t${s}">${SL[s]}</span>`;
 const JOBS=['เช่า','ขาย','ซ่อม/อื่นๆ','ซาก/ปรับปรุง','ประกันอะไหล่','ในระยะประกัน'];
 const SB_URL='https://phxujmfyuruizhqkakcs.supabase.co',SB_KEY='sb_publishable_M2_kLI8NAa4kQjEnWQElKw_7TzVeX82';
 const sb=window.supabase.createClient(SB_URL,SB_KEY);
-let S={items:{},pcs:[],mv:[],cnt:[],qs:[],tg:0,co:'',qd:null,rd:null,user:''},ADM=false,UID=null,SNAP=null,SENT=new Set(),DEL={q:[]};
+let S={items:{},pcs:[],mv:[],cnt:[],qs:[],tg:0,co:'',qd:null,rd:null,user:''},ADM=false,UID=null,SNAP=null,SENT=new Set(),DEL={q:[],c:[]};
 const LS=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const dI=(c,o)=>({code:c,name:o.n,unit:o.u,source:o.s,reorder:o.m,price:o.p||0});
 const rI=r=>[r.code,{n:r.name,u:r.unit,s:r.source,m:+r.reorder,p:+r.price||0}];
@@ -94,7 +109,7 @@ async function loadAll(){
  S.items=Object.fromEntries(it.map(rI));S.pcs=pc.map(rP);S.mv=mv.map(rM);
  const cfg=Object.fromEntries(cf.map(r=>[r.key,r.value]));S.tg=+cfg.target||0;S.co=cfg.company||'';
  S.qs=qs.map(r=>Object.assign({},r.data,{id:r.id}));S.cnt=ct.map(r=>Object.assign({},r.data,{id:r.id}));
- SENT=new Set([...S.qs,...S.cnt].map(x=>x.id));DEL.q=[];
+ SENT=new Set([...S.qs,...S.cnt].map(x=>x.id));DEL.q=[];DEL.c=[];
  SNAP={it:{},pc:{},cfg:JSON.stringify([S.tg,S.co])};for(const c in S.items)SNAP.it[c]=JSON.stringify(S.items[c]);S.pcs.forEach(p=>SNAP.pc[p[0]]=JSON.stringify(p))}
 async function sync(){
  const ins=async(t,rows)=>{for(let i=0;i<rows.length;i+=500){const{error}=await sb.from(t).insert(rows.slice(i,i+500));if(error)throw error}};
@@ -110,7 +125,8 @@ async function sync(){
  if(wm.length){await ups('movements',wm.map(r=>({...dM(r),id:r.id,ord:r.ord})),'id');wm.forEach(r=>r._s=JSON.stringify(r))}
  const cf=JSON.stringify([S.tg,S.co]);if(cf!==SNAP.cfg){await ups('settings',[{key:'target',value:S.tg||0},{key:'company',value:S.co||''}],'key');SNAP.cfg=cf}
  for(const[t,arr]of[['quotes',S.qs],['counts',S.cnt]]){const n=arr.filter(x=>!x.id||!SENT.has(x.id));if(n.length){n.forEach(x=>{if(!x.id)x.id=crypto.randomUUID()});await ins(t,n.map(x=>{const{id,...d}=x;return{id,data:d}}));n.forEach(x=>SENT.add(x.id))}}
- if(DEL.q.length){const{error}=await sb.from('quotes').delete().in('id',DEL.q);if(error)throw error;DEL.q=[]}}
+ if(DEL.q.length){const{error}=await sb.from('quotes').delete().in('id',DEL.q);if(error)throw error;DEL.q=[]}
+ if(DEL.c.length){const{error}=await sb.from('counts').delete().in('id',DEL.c);if(error)throw error;DEL.c=[]}}
 let SD,QU=Promise.resolve();
 const save=()=>{try{if(UID){localStorage.setItem('rd:'+UID,JSON.stringify(S.rd||null));localStorage.setItem('qd:'+UID,JSON.stringify(S.qd||null))}}catch(e){}
  if(!ADM||!SNAP)return;clearTimeout(SD);SD=setTimeout(()=>{QU=QU.then(sync).catch(e=>{console.error(e);toast('บันทึกขึ้นระบบไม่สำเร็จ: '+(e&&e.message||e)+' ลองกดรีเฟรชแล้วทำซ้ำ')})},400)};
@@ -124,7 +140,10 @@ async function saveBlob(name,data){let dl=null;try{dl=await self.claude?.use?.('
  const b=data instanceof Blob?data:new Blob([data],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
 async function xl(file,sheets){
  try{let name=file+'.xlsx',data;
-  if(self.XLSX){const wb=XLSX.utils.book_new();sheets.forEach(([t,rows])=>{const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=(rows[0]||[]).map((_,i)=>({wch:Math.min(40,Math.max(8,...rows.map(r=>String(r[i]??'').length+2)))}));XLSX.utils.book_append_sheet(wb,ws,t.slice(0,31))});data=new Blob([XLSX.write(wb,{type:'array',bookType:'xlsx'})])}
+  if(self.XLSX){const wb=XLSX.utils.book_new();sheets.forEach(([t,rows,o])=>{const ws=XLSX.utils.aoa_to_sheet(rows),h=o&&o.h||0,nc=(rows[h]||[]).length;ws['!cols']=(rows[h]||[]).map((_,i)=>({wch:Math.min(40,Math.max(8,...rows.slice(h).map(r=>String(r[i]??'').length+2)))}));
+   if(o){ws['!merges']=(o.m||[]).map(r=>({s:{r,c:0},e:{r,c:nc-1}}));if(o.f)ws['!autofilter']={ref:XLSX.utils.encode_range({s:{r:h,c:0},e:{r:h+o.n,c:nc-1}})};
+    for(let r=h+1;r<rows.length;r++){(o.mc||[]).forEach(c=>{const a=XLSX.utils.encode_cell({r,c});if(ws[a]&&typeof ws[a].v=='number')ws[a].z='#,##0.00'});(o.qc||[]).forEach(c=>{const a=XLSX.utils.encode_cell({r,c});if(ws[a]&&typeof ws[a].v=='number')ws[a].z='#,##0.##'})}}
+   XLSX.utils.book_append_sheet(wb,ws,t.replace(/[:\\\/?*\[\]]/g,'-').slice(0,31))});data=new Blob([XLSX.write(wb,{type:'array',bookType:'xlsx'})])}
   else{name=file+'.csv';data='\ufeff'+sheets[0][1].map(r=>r.map(c=>'"'+String(c??'').replace(/"/g,'""')+'"').join(',')).join('\r\n')}
   await saveBlob(name,data);toast('ส่งออกแล้ว '+name)
  }catch(e){toast(e&&e.code=='declined'?'ยกเลิกการบันทึกไฟล์':'ส่งออกไฟล์ไม่สำเร็จ')}}
@@ -132,6 +151,7 @@ let HXR=[];
 const who=()=>S.user;
 function stock(){const m={};S.pcs.forEach(p=>{if(p[7])return;const o=m[p[1]]||(m[p[1]]={q:0,v:0,lo:1e12,hi:0});o.q=R(o.q+p[5]);o.v+=p[5]*p[6];o.lo=Math.min(o.lo,p[6]);o.hi=Math.max(o.hi,p[6])});return m}
 const rng=o=>!o||!o.q?'-':o.lo==o.hi?nf(o.lo):nf(o.lo)+'–'+nf(o.hi);
+const unTh=s=>{if(!/[\u0E00-\u0E7F]/.test(s))return s;const A="ๅ1/2-3ภ4ถ5ุ6ึ7ค8ต9จ0ข-ช=ๆQไWำEพRะTัYีUรIนOยPบ[ล]ฟAหSกDดFเG้H่Jา Kส Lว;ง'ผZปXแCอVิBืNทMม,ใ.ฝ/";const M={};'ๅ1 /2 -3 ภ4 ถ5 ุ6 ึ7 ค8 ต9 จ0 ข- ช= ๆQ ไW ำE พR ะT ัY ีU รI นO ยP บ[ ล] ฟA หS กD ดF เG ้H ่J าK สL ว; ง\' ผZ ปX แC อV ิB ืN ทM ม, ใ. ฝ/ ๐1 "2 ฎ3 ฑ4 ธ5 ํ6 ๊7 ณ8 ฯ9 ญ0 ฅ- ฤA ฆS ฏD โF ฌG ็H ๋J ษK ศL ซ; ฉC ฮV ฺB ์N ฒM ฬ< ฦ>'.split(' ').forEach(x=>{if(x.length==2)M[x[0]]=x[1]});M['๐']='Q';M['"']='W';M['ฎ']='E';M['ฑ']='R';M['ธ']='T';M['ํ']='Y';M['๊']='U';M['ณ']='I';M['ฯ']='O';M['ญ']='P';M['ฤ']='A';M['ฆ']='S';M['ฏ']='D';M['โ']='F';M['ฌ']='G';M['็']='H';M['๋']='J';M['ษ']='K';M['ศ']='L';M['ฉ']='C';M['ฮ']='V';M['ฺ']='B';M['์']='N';M['ฒ']='M';return[...s].map(c=>M[c]||c).join('')};
 const qr=t=>{try{const q=qrcode(0,'M');q.addData(t);q.make();return q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){return''}};
 let tab='ov',MK='',HL=300,LB=[],LBS=new Set();
 const TABS=[['ov','ภาพรวม'],['st','สต็อก'],['io','เบิก / รับเข้า'],['qt','เสนอราคา'],['ct','นับสต็อก'],['hx','ประวัติ / สรุปเบิก']];
@@ -293,12 +313,21 @@ V.ct=()=>{
   A('[data-r]').forEach(b=>b.onclick=()=>rep(S.cnt[b.dataset.r]));return}
  v.innerHTML=`<div class="box"><div class="bar"><b>รอบนับ ${fd(rd.start)} โดย ${esc(rd.by)}</b><span class="mut">นับแล้ว ${rd.scans.length} ชิ้น</span></div>
  <form onsubmit="return false"><label class="wide">ยิงป้ายที่นี่ (เครื่องยิงจะพิมพ์เลขชิ้นแล้วกด Enter ให้เอง)<input id="sc" autocomplete="off" autofocus></label></form><div id="al"></div>
- <div class="tw" style="max-height:240px;margin-top:8px"><table id="sl"></table></div><p class="bar"><button class="p" id="ce">ปิดรอบและดูรายงาน</button><button id="cx">ยกเลิกรอบนี้</button></p></div>`;
- const show=()=>{T('#sl').innerHTML=rd.scans.slice(-8).reverse().map(id=>{const p=S.pcs.find(x=>x[0]==id);return`<tr><td>${esc(id)}<td>${esc(p?nm(p[1]):'')}</tr>`}).join('')};show();
+ <p class="mut" style="margin:6px 0">ยิงแล้วบันทึกอัตโนมัติ พักแล้วปิดหน้านี้ได้ เปิดหน้านับสต็อกกลับมาแล้วยิงต่อได้เลย (ในเครื่องเดิม)</p><div class="tw" style="max-height:200px;margin-top:8px"><table id="sl"></table></div>
+ <h3 style="margin:14px 0 4px">ความคืบหน้ารายรหัส <span class="mut" style="font-size:13px;font-weight:400">เขียว = ครบ · แดง = ยังขาด</span></h3><div class="bar pf"><button data-pf="all" class="on">ทั้งหมด</button><button data-pf="miss">ยังขาด</button><button data-pf="ok">ครบแล้ว</button><input id="pq" placeholder="ค้นหารหัส / ชื่อ" style="flex:1;min-width:140px"><span id="pn" class="mut"></span></div><div class="tw" style="max-height:340px;margin-top:6px"><table id="pt"></table></div>
+ <p class="bar"><button class="p" id="ce">ปิดรอบและดูรายงาน</button><button id="cx">ยกเลิกรอบนี้</button></p></div>`;
+ let PF='all';
+ const prog=()=>{const sys={},got=new Set(rd.scans),q=T('#pq').value.trim().toLowerCase();S.pcs.forEach(p=>{if(p[7])return;const o=sys[p[1]]||(sys[p[1]]={s:0,c:0});o.s++;if(got.has(p[0]))o.c++});
+  const all=Object.entries(sys).sort((a,b)=>a[0]<b[0]?-1:1),ok=all.filter(([c,o])=>o.c>=o.s).length;
+  const rows=all.filter(([c,o])=>(PF=='all'||(PF=='ok')==(o.c>=o.s))&&(!q||(c+' '+nm(c)).toLowerCase().includes(q)));
+  T('#pt').innerHTML='<tr><th>รหัส<th>ชื่ออะไหล่<th class="n">นับแล้ว<th class="n">ในระบบ</tr>'+rows.map(([c,o])=>`<tr class="${o.c>=o.s?'cg':'cr'}"><td>${esc(c)}<td>${esc(nm(c))}<td class="n">${o.c}<td class="n">${o.s}</tr>`).join('');
+  T('#pn').textContent='ครบ '+ok+' / '+all.length+' รหัส'};
+ const show=()=>{T('#sl').innerHTML=rd.scans.slice(-8).reverse().map(id=>{const p=S.pcs.find(x=>x[0]==id);return`<tr><td>${esc(id)}<td>${esc(p?nm(p[1]):'')}</tr>`}).join('');prog()};
+ A('[data-pf]').forEach(b=>b.onclick=()=>{PF=b.dataset.pf;A('[data-pf]').forEach(x=>x.classList.toggle('on',x==b));prog()});T('#pq').oninput=prog;show();
  const sc=T('#sc');sc.focus();
- sc.onkeydown=e=>{if(e.key!='Enter')return;e.preventDefault();const id=sc.value.trim().toUpperCase();sc.value='';if(!id)return;
+ sc.onkeydown=e=>{if(e.key!='Enter')return;e.preventDefault();const raw=sc.value.trim(),id=unTh(raw).toUpperCase();sc.value='';if(!id)return;
   const p=S.pcs.find(x=>x[0].toUpperCase()==id);let msg='';
-  if(!p){msg='ไม่พบชิ้นนี้ในระบบ: '+id;rd.bad.push(id)}
+  if(!p){msg='ไม่พบชิ้นนี้ในระบบ: '+id+(raw!==id?' (ที่ยิงได้: '+raw+')':'');rd.bad.push(id)}
   else if(p[7]){msg='ชิ้นนี้ถูกเบิกออกไปแล้ว: '+p[0]+' '+nm(p[1]);rd.bad.push(p[0])}
   else if(rd.scans.includes(p[0])){msg='นับไปแล้ว: '+p[0]+' '+nm(p[1]);rd.dups.push(p[0])}
   else{rd.scans.push(p[0]);T('#al').innerHTML='';save();show();V_cnt();return}
@@ -307,22 +336,37 @@ V.ct=()=>{
  T('#cx').onclick=()=>{S.rd=null;save();V.ct()};
  T('#ce').onclick=()=>{const sc=new Set(rd.scans),sys=S.pcs.filter(p=>!p[7]),rows={},miss=[];
   sys.forEach(p=>{const o=rows[p[1]]||(rows[p[1]]={s:0,c:0,d:0});o.s++;if(sc.has(p[0]))o.c++;else{miss.push(p[0]);o.d+=p[6]*p[5]}});
-  const r={start:rd.start,end:today(),by:rd.by,n:rd.scans.length,sys:sys.length,rows:Object.entries(rows).filter(([c,o])=>o.s!=o.c).map(([c,o])=>[c,o.s,o.c,o.d]),miss,dups:rd.dups,bad:rd.bad};
+  const r={start:rd.start,end:today(),by:rd.by,scans:[...rd.scans],all:Object.entries(rows).map(([c,o])=>[c,o.s,o.c]),n:rd.scans.length,sys:sys.length,rows:Object.entries(rows).filter(([c,o])=>o.s!=o.c).map(([c,o])=>[c,o.s,o.c,o.d]),miss,dups:rd.dups,bad:rd.bad};
   S.cnt.unshift(r);S.rd=null;save();rep(r)};
 };
 function rep(r){const pm=Object.fromEntries(S.pcs.map(p=>[p[0],p]));
- v.innerHTML=`<div class="box"><button class="np" id="bk">กลับ</button><h2 style="margin-top:8px">รายงานผลการนับสต็อก</h2><p>วันที่นับ ${fd(r.start)} ถึง ${fd(r.end)} · ผู้นับ ${esc(r.by)}<br>ยอดในระบบ ${r.sys} ชิ้น · นับได้ ${r.n} ชิ้น · ขาด ${r.miss.length} ชิ้น · มูลค่าทุนของที่ขาด ${bt(r.rows.reduce((a,x)=>a+x[3],0))}</p>
+ v.innerHTML=`<div class="box"><div class="bar np"><button id="bk">กลับ</button>${ADM&&!S.rd?'<button class="p" id="rs">กลับไปนับต่อ</button>':''}</div><h2 style="margin-top:8px">รายงานผลการนับสต็อก</h2><p>วันที่นับ ${fd(r.start)} ถึง ${fd(r.end)} · ผู้นับ ${esc(r.by)}<br>ยอดในระบบ ${r.sys} ชิ้น · นับได้ ${r.n} ชิ้น · ขาด ${r.miss.length} ชิ้น · มูลค่าทุนของที่ขาด ${bt(r.rows.reduce((a,x)=>a+x[3],0))}</p>
+ ${r.all?`<h3>ผลรายรหัส <span class="mut" style="font-size:13px;font-weight:400">เขียว = ครบ · แดง = ขาด</span></h3><div class="tw"><table><tr><th>รหัส<th>ชื่อ<th class="n">ในระบบ<th class="n">นับได้</tr>${r.all.slice().sort((a,b)=>(a[2]>=a[1])-(b[2]>=b[1])||(a[0]<b[0]?-1:1)).map(([c,s,n])=>`<tr class="${n>=s?'cg':'cr'}"><td>${esc(c)}<td>${esc(nm(c))}<td class="n">${s}<td class="n">${n}</tr>`).join('')}</table></div>`:''}
  <h3>ส่วนต่างรายรหัส</h3><div class="tw"><table><tr><th>รหัส<th>ชื่อ<th class="n">ในระบบ<th class="n">นับได้<th class="n">ส่วนต่าง<th class="n">มูลค่าทุน</tr>${r.rows.map(([c,s,n,d])=>`<tr><td>${esc(c)}<td>${esc(nm(c))}<td class="n">${s}<td class="n">${n}<td class="n">${n-s}<td class="n">${nf(d)}</tr>`).join('')||'<tr><td colspan=6>ไม่มีส่วนต่าง</td></tr>'}</table></div>
  <h3>ชิ้นที่ขาด (ควรมีแต่ไม่ถูกยิง)</h3><p>${r.miss.map(id=>esc(id)+' '+esc(nm(pm[id]?.[1]))).join('<br>')||'ไม่มี'}</p>
  <h3>ชิ้นที่ยิงซ้ำ</h3><p>${r.dups.map(esc).join(', ')||'ไม่มี'}</p><h3>ยิงแล้วไม่พบหรือถูกเบิกไปแล้ว</h3><p>${r.bad.map(esc).join(', ')||'ไม่มี'}</p>
- <p class="mut np">พิมพ์หรือเซฟเป็น PDF ด้วย ปุ่ม "พิมพ์ / PDF" ด้านบน</p></div>`;T('#bk').onclick=()=>V.ct()}
+ <p class="mut np">พิมพ์หรือเซฟเป็น PDF ด้วย ปุ่ม "พิมพ์ / PDF" ด้านบน</p></div>`;T('#bk').onclick=()=>V.ct();const rb=T('#rs');if(rb)rb.onclick=()=>{const i=S.cnt.indexOf(r);if(i<0)return;const sc=r.scans||S.pcs.filter(p=>!p[7]&&!r.miss.includes(p[0])).map(p=>p[0]);S.cnt.splice(i,1);if(r.id){SENT.delete(r.id);DEL.c.push(r.id)}S.rd={start:r.start,by:r.by,scans:[...sc],dups:[...(r.dups||[])],bad:[...(r.bad||[])]};save();toast('กลับมานับต่อได้แล้ว');V.ct()}}
 V.hx=()=>{
  const ms=[...new Set(S.mv.map(r=>r[0].slice(0,7)))].sort().reverse();
- v.innerHTML=`<div class="bar np"><button class="p" id="r1">สรุปยอดคงเหลืออะไหล่</button><button class="p" id="r2">รายงานการเบิกสต็อก</button><button id="xh">ส่งออก Excel (ตามตัวกรอง)</button><select id="fm"><option value="all">ทุกเดือน${ms.map(k=>`<option value="${k}">${fm(k)}`).join('')}</select><input id="q" placeholder="ค้นหารหัส ชื่อ ลูกค้า ล็อต" style="flex:1;min-width:160px"><select id="ft"><option value="all">ทุกประเภท<option>เบิก<option>รับเข้า<option>ยอดยกมา</select><span id="cn" class="mut"></span></div>
+ v.innerHTML=`<div class="box np hx"><div class="hr"><b>รายงาน</b><button class="p" id="r1">สรุปยอดคงเหลืออะไหล่</button><button class="p" id="r2">รายงานการเบิกสต็อก</button></div>
+ <div class="hr"><b>เลือกดูข้อมูล</b><select id="fm"><option value="all">ทุกเดือน${ms.map(k=>`<option value="${k}">${fm(k)}`).join('')}</select><select id="ft"><option value="all">ทุกประเภทรายการ<option>เบิก<option>รับเข้า<option>ยอดยกมา</select><select id="fj"><option value="all">ทุกประเภทงาน${JOBS.map(j=>`<option>${j}`).join('')}</select><input id="q" placeholder="ค้นหารหัส ชื่อ ลูกค้า ล็อต" style="flex:1;min-width:160px"><span id="cn" class="mut"></span></div>
+ <div class="hr"><b>ส่งออก</b><button id="xh">ส่งออก Excel (ตามที่เลือกดู)</button><span class="mut">ไฟล์มีหัวรายงาน สรุปตามประเภทงาน และแยกแผ่นตามประเภทงาน กรองในหัวตารางได้</span></div></div>
  <div class="box tw"><h2 id="ttl">ใบสรุปเบิกอะไหล่</h2><table><thead><tr><th>วันที่<th>ลูกค้า / งาน<th>ประเภทงาน<th>รหัส<th>ชื่ออะไหล่<th>ชิ้น/ล็อต<th class="n">จำนวน<th class="n">ทุน<th class="n">ราคาขาย<th>เครื่อง / ประกัน<th>ผู้เบิก<th>ผู้บันทึก<th></tr></thead><tbody id="tb"></tbody></table></div><p><button id="mr" class="np" hidden>แสดงเพิ่ม</button></p><p class="mut np">พิมพ์หรือเซฟเป็น PDF ด้วย ปุ่ม "พิมพ์ / PDF" ด้านบน (เลือกเดือนก่อน)</p>`;
- ['fm','q','ft'].forEach(i=>T('#'+i).oninput=()=>{HL=300;fill()});T('#r1').onclick=()=>V.r1();T('#xh').onclick=()=>{const H=['วันที่','ลูกค้า / งาน','ประเภทงาน','รหัส','ชื่ออะไหล่','ชิ้น/ล็อต','จำนวน','ทุน/หน่วย','รวมทุน','ราคาขาย/หน่วย','รวมราคาขาย','เครื่อง','วันหมดประกัน','ผู้เบิก','ผู้บันทึก','สถานะ'];const rs=HXR.map(r=>{const sp=r[11]!=null&&r[11]!==''?+r[11]:'';return[fd(r[0]),r[1]=='เบิก'?r[7]:r[1],r[10]||'',r[2],nm(r[2]),r[4]||r[3],r[5],r[6],R(r[5]*r[6]),sp,sp===''?'':R(r[5]*sp),r[13]||'',r[14]?fd(r[14]):'',r[8]||'',r[12]||'',r[9]?'ยกเลิกแล้ว':'']});const k=T('#fm').value;xl('ประวัติการเคลื่อนไหว '+(k=='all'?'ทุกเดือน':fm(k)),[['ประวัติ',[H,...rs]]])};T('#r2').onclick=()=>V.r2();T('#mr').onclick=()=>{HL+=300;fill()};fill();
- function fill(){const k=T('#fm').value,q=T('#q').value.trim().toLowerCase(),ft=T('#ft').value;
-  const rows=[];S.mv.forEach((r,i)=>{if((k=='all'||r[0].startsWith(k))&&(ft=='all'||r[1]==ft)&&(!q||[r[2],nm(r[2]),r[7],r[3],r[4]].join(' ').toLowerCase().includes(q)))rows.push([r,i])});
+ ['fm','q','ft','fj'].forEach(i=>T('#'+i).oninput=()=>{HL=300;fill()});T('#r1').onclick=()=>V.r1();T('#xh').onclick=()=>{const H=['วันที่','ลูกค้า / งาน','ประเภทงาน','รหัส','ชื่ออะไหล่','ชิ้น/ล็อต','จำนวน','ทุน/หน่วย','รวมทุน','ราคาขาย/หน่วย','รวมราคาขาย','เครื่อง','วันหมดประกัน','ผู้เบิก','ผู้บันทึก','สถานะ'];
+  const k=T('#fm').value,ft=T('#ft').value,fj=T('#fj').value,co=S.co||'ระบบสต็อกอะไหล่',per=k=='all'?'ทุกเดือน':fm(k);
+  const line=r=>{const sp=r[11]!=null&&r[11]!==''?+r[11]:'';return[fd(r[0]),r[1]=='เบิก'?r[7]:r[1],r[10]||'',r[2],nm(r[2]),r[4]||r[3],r[5],r[6],R(r[5]*r[6]),sp,sp===''?'':R(r[5]*sp),r[13]||'',r[14]?fd(r[14]):'',r[8]||'',r[12]||'',r[9]?'ยกเลิกแล้ว':'']};
+  const head=ti=>[[co],[ti],['ช่วง: '+per+' · ประเภทรายการ: '+(ft=='all'?'ทั้งหมด':ft)+' · ประเภทงาน: '+(fj=='all'?'ทั้งหมด':fj)+' · ออกรายงาน '+fd(today())],[]];
+  const sheet=(ti,rs)=>{const body=rs.map(line),ok=rs.filter(r=>r[1]=='เบิก'&&!r[9]);let q=0,c=0,s=0;ok.forEach(r=>{q+=r[5];c+=r[5]*r[6];if(r[11]!=null&&r[11]!=='')s+=r[5]*r[11]});
+   const rows=[...head(ti),H,...body,['รวมการเบิก (ไม่รวมที่ยกเลิก)','','','','','',R(q),'',R(c),'',R(s),'','','','','']];return[ti.slice(0,31),rows,{h:4,m:[0,1,2],f:1,n:body.length,mc:[7,8,9,10],qc:[6]}]};
+  const act=HXR.filter(r=>r[1]=='เบิก'&&!r[9]),jn=JOBS.concat([...new Set(act.map(r=>r[10]||''))].filter(j=>j&&!JOBS.includes(j)));
+  const sm=jn.map(j=>{const rs=act.filter(r=>(r[10]||'')==j);if(!rs.length)return null;let q=0,c=0,s=0,cp=0;rs.forEach(r=>{q+=r[5];c+=r[5]*r[6];if(r[11]!=null&&r[11]!==''){s+=r[5]*r[11];cp+=r[5]*r[6]}});return[j,rs.length,R(q),R(c),R(s),s?R(s-cp):'']}).filter(Boolean);
+  const tt=sm.reduce((a,x)=>[a[0]+x[1],a[1]+x[2],a[2]+x[3],a[3]+(x[4]||0),a[4]+(x[5]||0)],[0,0,0,0,0]);
+  const sumRows=[...head('สรุปตามประเภทงาน'),['ประเภทงาน','รายการ','จำนวน','ต้นทุน','ยอดขาย','กำไร (เฉพาะรายการที่มีราคาขาย)'],...sm,['รวม',tt[0],R(tt[1]),R(tt[2]),R(tt[3]),R(tt[4])]];
+  const sheets=[['สรุป',sumRows,{h:4,m:[0,1,2],mc:[3,4,5],qc:[2]}],sheet('ข้อมูลทั้งหมด',HXR)];
+  jn.forEach(j=>{const rs=HXR.filter(r=>(r[10]||'')==j);if(rs.length&&fj=='all')sheets.push(sheet(j,rs))});
+  xl('ประวัติการเคลื่อนไหว '+per,sheets)};T('#r2').onclick=()=>V.r2();T('#mr').onclick=()=>{HL+=300;fill()};fill();
+ function fill(){const k=T('#fm').value,q=T('#q').value.trim().toLowerCase(),ft=T('#ft').value,fj=T('#fj').value;
+  const rows=[];S.mv.forEach((r,i)=>{if((k=='all'||r[0].startsWith(k))&&(ft=='all'||r[1]==ft)&&(fj=='all'||r[10]==fj)&&(!q||[r[2],nm(r[2]),r[7],r[3],r[4]].join(' ').toLowerCase().includes(q)))rows.push([r,i])});
   HXR=rows.map(x=>x[0]);const ok=rows.filter(([r])=>r[1]=='เบิก'&&!r[9]);let q1=0,c1=0,s1=0;ok.forEach(([r])=>{q1+=r[5];c1+=r[5]*r[6];if(r[11]!=null&&r[11]!=='')s1+=r[5]*r[11]});
   T('#ttl').textContent='ใบสรุปเบิกอะไหล่'+(k!='all'?' ประจำ '+fm(k):'');
   T('#tb').innerHTML=rows.slice(0,HL).map(([r,i])=>`<tr class="${r[9]?'x':''}"><td>${fd(r[0])}<td>${esc(r[1]=='เบิก'?r[7]:r[1])}<td>${esc(r[10]||'')}<td>${esc(r[2])}<td>${esc(nm(r[2]))}<td>${esc(r[4]||r[3])}<td class="n">${nf(r[5])}<td class="n">${nf(r[6])}<td class="n">${r[11]!=null&&r[11]!==''?nf(r[11]):''}${ADM&&r[1]=='เบิก'&&!r[9]?` <button class="ep" data-i="${i}">แก้</button>`:''}<td>${wcell(r)}<td>${esc(r[8])}<td>${esc(r[12]||'')}<td>${ADM&&!r[9]&&r[4]&&r[1]!='ยอดยกมา'?`<button data-i="${i}">ยกเลิก</button>`:''}</tr>`).join('')+(ft=='เบิก'||ft=='all'?`<tr><td colspan=6><b>รวมการเบิก ${ok.length} รายการ</b><td class="n"><b>${nf(q1)}</b><td class="n"><b>${nf(c1)}</b><td class="n"><b>${nf(s1)}</b><td colspan=4></tr>`:'');
@@ -350,8 +394,13 @@ V.r2=()=>{const out=S.mv.filter(r=>r[1]=='เบิก'&&!r[9]),ms=[...new Set(o
   T('#rb').innerHTML=body+`<tr><td colspan="5"><b>รวมทั้งเดือน ${rows.length} รายการ</b><td class="n"><b>${nf(gq)}</b><td class="n"><b>${nf(gc)}</b><td class="n"><b>${nf(gs)}</b><td><td></tr>`};
  T('#rm').onchange=draw;if(ms.length)draw();else T('#rt').textContent='ยังไม่มีรายการเบิก'};
 const hdrH=T('header');
-function loginView(){UID=null;T('#nav').innerHTML='';T('#usr').textContent='';v.innerHTML=`<div class="box" style="max-width:380px;margin:40px auto"><h2>เข้าสู่ระบบ</h2><form id="lf"><label class="wide">อีเมล<input id="le" type="email" autocomplete="username" required></label><label class="wide">รหัสผ่าน<input id="lp" type="password" autocomplete="current-password" required></label><div class="wide"><button class="p">เข้าสู่ระบบ</button></div></form><p id="lm" class="mut"></p></div>`;
- T('#lf').onsubmit=async e=>{e.preventDefault();T('#lm').textContent='กำลังเข้าสู่ระบบ...';const{error}=await sb.auth.signInWithPassword({email:T('#le').value.trim(),password:T('#lp').value});if(error){T('#lm').textContent='เข้าสู่ระบบไม่สำเร็จ ตรวจอีเมลและรหัสผ่านอีกครั้ง';return}boot()}}
+function loginView(){UID=null;document.body.classList.add('auth');T('#nav').innerHTML='';T('#usr').textContent='';
+ v.innerHTML=`<div class="au"><div class="cd"><div class="lg2"><svg viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg></div><h2>ระบบสต็อกอะไหล่</h2><p class="sub">เข้าสู่ระบบเพื่อจัดการสต็อกของบริษัท</p>
+ <form id="lf"><label>อีเมล<span class="fl"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><input id="le" type="email" autocomplete="username" placeholder="name@company.com" required></span></label>
+ <label>รหัสผ่าน<span class="fl pw"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><input id="lp" type="password" autocomplete="current-password" placeholder="รหัสผ่าน" required><button type="button" class="eye" id="ey" aria-label="แสดงรหัสผ่าน"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span></label>
+ <button class="go" id="lb">เข้าสู่ระบบ</button></form><p id="lm" class="er"></p></div></div>`;
+ T('#ey').onclick=()=>{const p=T('#lp');p.type=p.type=='password'?'text':'password'};
+ T('#lf').onsubmit=async e=>{e.preventDefault();T('#lm').style.color='var(--mut)';T('#lm').textContent='กำลังเข้าสู่ระบบ...';T('#lb').disabled=true;const{error}=await sb.auth.signInWithPassword({email:T('#le').value.trim(),password:T('#lp').value});if(error){T('#lb').disabled=false;T('#lm').style.color='';T('#lm').textContent='เข้าสู่ระบบไม่สำเร็จ ตรวจอีเมลและรหัสผ่านอีกครั้ง';return}boot()}}
 function importView(){v.innerHTML=`<div class="box"><h2>นำเข้าข้อมูลเริ่มต้น</h2><p class="mut">ฐานข้อมูลยังว่างอยู่ เลือกไฟล์ seed-data.json เพื่อนำเข้าอะไหล่ ชิ้น และประวัติเดิมทั้งหมด ทำครั้งเดียว</p><input type="file" id="sf" accept=".json"><p id="sp" class="mut"></p></div>`;
  T('#sf').onchange=async e=>{const f=e.target.files[0];if(!f)return;const sp=T('#sp');try{const D=JSON.parse(await f.text());
   const ins=async(t,rows)=>{for(let i=0;i<rows.length;i+=500){sp.textContent='กำลังนำเข้า '+t+' '+Math.min(i+500,rows.length)+'/'+rows.length;const{error}=await sb.from(t).insert(rows.slice(i,i+500));if(error)throw error}};
@@ -360,7 +409,7 @@ function importView(){v.innerHTML=`<div class="box"><h2>นำเข้าข้
   await loadAll();toast('นำเข้าเสร็จแล้ว');go('ov')}catch(err){sp.textContent='นำเข้าไม่สำเร็จ: '+(err.message||err)+' ถ้านำเข้าไปบางส่วนแล้ว ให้แจ้งผู้ช่วยก่อนลองใหม่'}}}
 async function boot(){
  const{data:{session}}=await sb.auth.getSession();if(!session)return loginView();
- UID=session.user.id;
+ document.body.classList.remove('auth');UID=session.user.id;
  try{const{data:pf,error}=await sb.from('profiles').select('*').eq('id',UID).maybeSingle();if(error)throw error;
   if(!pf){T('#nav').innerHTML='';v.innerHTML='<div class="box"><p>บัญชีนี้ยังไม่ได้ตั้งสิทธิ์ใช้งาน แจ้งผู้ดูแลระบบ</p></div>';return}
   ADM=pf.role=='admin';S.user=pf.nickname||String(session.user.email||'').split('@')[0];T('#usr').textContent=S.user+(ADM?' (แอดมิน)':' (ดูอย่างเดียว)');
