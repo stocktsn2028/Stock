@@ -124,7 +124,7 @@ async function fetchAll(t,order){let out=[],from=0;for(;;){let q=sb.from(t).sele
 async function loadAll(){
  const[it,pc,mv,cf,qs,ct]=await Promise.all([fetchAll('items',[['code',true]]),fetchAll('pieces',[['id',true]]),fetchAll('movements',[['mv_date',false],['ord',false]]),fetchAll('settings',[['key',true]]),fetchAll('quotes',[['created_at',false]]),fetchAll('counts',[['created_at',false]])]);
  S.items=Object.fromEntries(it.map(rI));S.pcs=pc.map(rP);S.mv=mv.map(rM);
- exParse(cf);const cfg=Object.fromEntries(cf.map(r=>[r.key,r.value]));S.tg=+cfg.target||0;S.co=cfg.company||'';S.cu=(cfg.customers&&typeof cfg.customers=='object')?cfg.customers:{};
+ exParse(cf);mkParse(cf);const cfg=Object.fromEntries(cf.map(r=>[r.key,r.value]));S.tg=+cfg.target||0;S.co=cfg.company||'';S.cu=(cfg.customers&&typeof cfg.customers=='object')?cfg.customers:{};
  S.qs=qs.map(r=>Object.assign({},r.data,{id:r.id}));S.cnt=ct.map(r=>Object.assign({},r.data,{id:r.id}));
  SENT=new Set([...S.qs,...S.cnt].map(x=>x.id));DEL.q=[];DEL.c=[];
  SNAP={it:{},pc:{},cfg:JSON.stringify([S.tg,S.co,S.cu||{}])};for(const c in S.items)SNAP.it[c]=JSON.stringify(S.items[c]);S.pcs.forEach(p=>SNAP.pc[p[0]]=JSON.stringify(p))}
@@ -171,7 +171,7 @@ const rng=o=>!o||!o.q?'-':o.lo==o.hi?nf(o.lo):nf(o.lo)+'–'+nf(o.hi);
 const unTh=s=>{if(!/[\u0E00-\u0E7F]/.test(s))return s;const A="ๅ1/2-3ภ4ถ5ุ6ึ7ค8ต9จ0ข-ช=ๆQไWำEพRะTัYีUรIนOยPบ[ล]ฟAหSกDดFเG้H่Jา Kส Lว;ง'ผZปXแCอVิBืNทMม,ใ.ฝ/";const M={};'ๅ1 /2 -3 ภ4 ถ5 ุ6 ึ7 ค8 ต9 จ0 ข- ช= ๆQ ไW ำE พR ะT ัY ีU รI นO ยP บ[ ล] ฟA หS กD ดF เG ้H ่J าK สL ว; ง\' ผZ ปX แC อV ิB ืN ทM ม, ใ. ฝ/ ๐1 "2 ฎ3 ฑ4 ธ5 ํ6 ๊7 ณ8 ฯ9 ญ0 ฅ- ฤA ฆS ฏD โF ฌG ็H ๋J ษK ศL ซ; ฉC ฮV ฺB ์N ฒM ฬ< ฦ>'.split(' ').forEach(x=>{if(x.length==2)M[x[0]]=x[1]});M['๐']='Q';M['"']='W';M['ฎ']='E';M['ฑ']='R';M['ธ']='T';M['ํ']='Y';M['๊']='U';M['ณ']='I';M['ฯ']='O';M['ญ']='P';M['ฤ']='A';M['ฆ']='S';M['ฏ']='D';M['โ']='F';M['ฌ']='G';M['็']='H';M['๋']='J';M['ษ']='K';M['ศ']='L';M['ฉ']='C';M['ฮ']='V';M['ฺ']='B';M['์']='N';M['ฒ']='M';return[...s].map(c=>M[c]||c).join('')};
 const qr=t=>{try{qrcode.stringToBytes=s=>[...new TextEncoder().encode(s)];const q=qrcode(0,'M');q.addData(t);q.make();return q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){return''}};
 let tab='ov',MK='',HL=300,LB=[],LBS=new Set();
-const TABS=[['ov','ภาพรวม'],['st','สต็อก'],['io','เบิก / รับเข้า'],['qt','เสนอราคา'],['ct','นับสต็อก'],['hx','ประวัติ / สรุปเบิก'],['ex','อะไหล่นอก']];
+const TABS=[['ov','ภาพรวม'],['st','สต็อก'],['io','เบิก / รับเข้า'],['qt','เสนอราคา'],['ct','นับสต็อก'],['hx','ประวัติ / สรุปเบิก'],['ex','อะไหล่นอก'],['mc','เครื่องในสต็อก']];
 function go(t){tab=t;T('#nav').innerHTML=TABS.filter(([k])=>ADM||k!='io').map(([k,n])=>`<button data-t="${k}" class="${k==t?'on':''}">${n}</button>`).join('');V[t]()}
 T('#nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.t)};
 const V={};
@@ -297,14 +297,22 @@ function nextPid(d){const[y,m]=d.split('-'),ym=yy(y)+m;let mx=0;S.pcs.forEach(p=
 {const _io=V.io;V.io=()=>{_io();const G=[];for(const r of S.mv){if(G.length>=10&&!(G[G.length-1]&&0))break;const g=G[G.length-1];if(g&&g[0]==r[0]&&g[1]==r[1]&&g[2]==r[2]&&g[7]==r[7]&&g[8]==r[8]&&g[9]==r[9]&&g[10]==r[10]&&g[12]==r[12]){g[5]=R(g[5]+r[5]);g.n++}else{if(G.length>=10)break;const x=r.slice();x.n=1;G.push(x)}}
  const row=g=>`<tr class="${g[9]?'x':''}"><td>${fd(g[0])}<td>${g[1]=='เบิก'?'<span class="tag t1">เบิก</span>':'<span class="tag t2">รับเข้า</span>'}<td>${esc(g[2])}<td>${esc(nm(g[2]))}<td class="n">${nf(g[5])}${g.n>1?' <span class="mut">('+g.n+' ชิ้น)</span>':''}<td>${esc(g[1]=='เบิก'?[g[10],g[7]].filter(Boolean).join(' · '):'')}<td>${esc(g[8]||'')}<td>${esc(g[12]||'')}</tr>`;
  v.insertAdjacentHTML('beforeend',`<div class="box"><h2>ประวัติล่าสุด ${G.length} รายการ</h2><div class="tw" style="max-height:none"><table><tr><th>วันที่<th>ประเภท<th>รหัส<th>ชื่ออะไหล่<th class="n">จำนวน<th>งาน / ลูกค้า<th>ผู้เบิก<th>บันทึกโดย</tr>${G.map(row).join('')||'<tr><td colspan=8 class="mut">ยังไม่มีรายการ</td></tr>'}</table></div></div>`)}}
+async function cuFresh(){if(typeof sb==='undefined'||!SNAP||JSON.stringify([S.tg,S.co,S.cu||{}])!==SNAP.cfg)return;const{data,error}=await sb.from('settings').select('*').eq('key','customers').maybeSingle();if(error)throw error;if(data&&data.value&&typeof data.value=='object'){S.cu=data.value;SNAP.cfg=JSON.stringify([S.tg,S.co,S.cu])}}
 {const _io2=V.io;V.io=()=>{_io2();S.cu=S.cu||{};const PA=typeof ADM==='undefined'||ADM,fd0=T('#fd');if(!fd0)return;
  fd0.setAttribute('list','cu');fd0.insertAdjacentHTML('afterend','<datalist id="cu"></datalist>');
  const names=j=>S.cu[j]||[],fillCu=()=>{T('#cu').innerHTML=names(T('#fj').value).map(n=>`<option value="${esc(n)}">`).join('')};
  fillCu();
  fd0.parentElement.insertAdjacentHTML('afterend',`<div class="o wide" id="cw">${PA?'<button type="button" id="cmb">👥 จัดการรายชื่อลูกค้า</button>':''}<div id="cmp"></div></div>`);
  const panel=()=>{const j=T('#fj').value,box=T('#cmp');if(!box.innerHTML)return;
-  box.innerHTML=`<div class="box" style="margin-top:8px"><b>รายชื่อลูกค้า ประเภท: ${esc(j)}</b> <span class="mut">(${names(j).length} ราย)</span><p class="mut" style="margin:4px 0">พิมพ์ 1 ชื่อต่อ 1 บรรทัด วางหลายชื่อพร้อมกันได้ ตอนเบิกจะมีรายชื่อนี้ให้เลือก หรือจะพิมพ์ชื่อใหม่เองก็ได้</p><textarea id="cmt" rows="8" style="width:100%;box-sizing:border-box">${esc(names(j).join('\n'))}</textarea><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button type="button" class="p" id="cms">บันทึก</button><button type="button" id="cmh">เติมจากประวัติเดิม</button><button type="button" id="cmi">นำเข้าจากไฟล์</button><input type="file" id="cmf" accept=".json,application/json" hidden><button type="button" id="cmx">ปิด</button></div></div>`;
+  const kn=T('#cna')?T('#cna').value:'';
+  box.innerHTML=`<div class="box" style="margin-top:8px"><b>เพิ่มลูกค้าใหม่</b><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin:6px 0 14px;padding-bottom:14px;border-bottom:1px solid var(--ln)"><label style="flex:2;min-width:200px">ชื่อลูกค้าใหม่<input id="cna" autocomplete="off" value="${esc(kn)}"></label><label style="flex:1;min-width:150px">ประเภทลูกค้า<select id="cty">${JOBS.map(x=>`<option${x==j?' selected':''}>${esc(x)}</option>`).join('')}</select></label><button type="button" class="p" id="cad">+ เพิ่มลูกค้า</button></div><b>รายชื่อลูกค้า ประเภท: ${esc(j)}</b> <span class="mut" id="cmn">(${names(j).length} ราย)</span><p class="mut" style="margin:4px 0">พิมพ์ 1 ชื่อต่อ 1 บรรทัด วางหลายชื่อพร้อมกันได้ ตอนเบิกจะมีรายชื่อนี้ให้เลือก หรือจะพิมพ์ชื่อใหม่เองก็ได้</p><textarea id="cmt" rows="8" style="width:100%;box-sizing:border-box">${esc(names(j).join('\n'))}</textarea><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button type="button" class="p" id="cms">บันทึก</button><button type="button" id="cmh">เติมจากประวัติเดิม</button><button type="button" id="cmi">นำเข้าจากไฟล์</button><input type="file" id="cmf" accept=".json,application/json" hidden><button type="button" id="cmx">ปิด</button></div></div>`;
   T('#cmx').onclick=()=>{box.innerHTML=''};
+  const addC=async()=>{const nv=T('#cna').value.trim().replace(/\s+/g,' '),ty=T('#cty').value,b=T('#cad'),ky=x=>x.trim().replace(/\s+/g,' ').toLowerCase();if(!nv){toast('กรอกชื่อลูกค้าใหม่');return T('#cna').focus()}if(b.disabled)return;b.disabled=true;
+   try{await cuFresh();if(names(ty).some(x=>ky(x)==ky(nv)))toast('มี "'+nv+'" ในประเภท '+ty+' อยู่แล้ว');
+    else{S.cu[ty]=[...names(ty),nv].sort((a,b)=>a.localeCompare(b,'th'));save();fillCu();toast('เพิ่ม "'+nv+'" ในประเภท '+ty+' แล้ว');
+     if(T('#cna')){T('#cna').value='';if(ty==j){const tx=T('#cmt');tx.value=(tx.value.trim()?tx.value.replace(/\s+$/,'')+'\n':'')+nv;T('#cmn').textContent='('+names(j).length+' ราย)'}T('#cna').focus()}}
+   }catch(e){console.error(e);toast('เพิ่มไม่สำเร็จ: '+(e&&e.message||e))}b.disabled=false};
+  T('#cad').onclick=addC;T('#cna').onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();addC()}};
   T('#cmi').onclick=()=>T('#cmf').click();
   T('#cmf').onchange=async e=>{const fl=e.target.files[0];if(!fl)return;try{const d=JSON.parse(await fl.text());if(!d||typeof d!='object'||Array.isArray(d))throw 0;let n=0;for(const k in d){if(!Array.isArray(d[k]))continue;const s=new Set((S.cu[k]||[]).concat(d[k].map(x=>String(x).trim()).filter(Boolean)));n+=s.size-(S.cu[k]||[]).length;S.cu[k]=[...s].sort((a,b)=>a.localeCompare(b,'th'))}save();fillCu();toast('นำเข้ารายชื่อใหม่ '+n+' ราย');panel()}catch(x){toast('ไฟล์ไม่ถูกต้อง ใช้ไฟล์ customers.json ที่ได้รับ')}};
   T('#cmh').onclick=()=>{const ex=new Set(T('#cmt').value.split('\n').map(s=>s.trim()).filter(Boolean));S.mv.forEach(r=>{if(r[1]=='เบิก'&&r[10]==j&&r[7]&&r[7]!='คลัง')ex.add(String(r[7]).trim())});T('#cmt').value=[...ex].sort((a,b)=>a.localeCompare(b,'th')).join('\n')};
@@ -390,6 +398,115 @@ function exHist(){const PA=XADM(),ms=[...new Set(S.xm.map(m=>m.d.slice(0,7)))].s
   b.disabled=true;try{await exLoad();const m=S.xm.find(x=>x.id==b.dataset.i);if(!m||m.x)return fill();
    if(m.t=='in'&&(exStock()[m.c]?.q||0)<m.q){fill();return toast('ยกเลิกไม่ได้ เพราะของล็อตนี้ถูกเบิกไปแล้ว')}
    await exPut([],[Object.assign({},m,{x:1})]);toast('ยกเลิกรายการแล้ว');if(tab=='ex')V.ex()}catch(x){b.disabled=false;exErr(x)}}}
+/* ===== เครื่องในสต็อก: 1 แถว = 1 ครั้งที่เครื่องอยู่ในสต็อก (รับเข้า + เบิกออก) แยกจากหน้าอื่นทั้งหมด ===== */
+let KG='used',KM={used:'in',new:'in'},KF={m:null,g:'all',q:''};
+const KN={used:'เครื่องมือสอง',new:'เครื่องใหม่'},KS={ok:'พร้อมใช้งาน',wait:'รอปรับปรุง'},KC=['เช่า','ขาย'];
+const kTag=s=>`<span class="tag ${s=='ok'?'t2':'t1'}">${KS[s]||''}</span>`;
+function mkParse(cf){S.mk=cf.filter(r=>r.key.startsWith('k:r:')).map(r=>Object.assign({},r.value,{id:r.key.slice(4)}))}
+async function mkLoad(){if(XSB())mkParse(await fetchAll('settings',[['key',true]]))}
+async function mkPut(r){
+ if(XSB()){const{id,...d}=r;const{error}=await sb.from('settings').upsert([{key:'k:r:'+id,value:d}],{onConflict:'key'});if(error)throw error}
+ const i=S.mk.findIndex(x=>x.id==r.id);if(i>=0)S.mk[i]=r;else S.mk.push(r);if(!XSB())save()}
+const kOut=r=>(r.outs||[]).find(o=>!o.x)||null,kIn=r=>!r.x&&!kOut(r),kNow=g=>S.mk.filter(r=>kIn(r)&&(!g||r.g==g));
+const kKey=c=>String(c||'').trim().replace(/\s+/g,' ').toUpperCase();
+const kLast=c=>S.mk.filter(r=>!r.x&&r.c==c).sort((a,b)=>b.ts-a.ts)[0]||null;
+/* สถานะ ณ สิ้นเดือน K */
+const kStAt=(r,K)=>{const l=(r.sl||[]).filter(s=>s.d.slice(0,7)<=K);return(l[l.length-1]||(r.sl||[])[0]||{s:r.st}).s};
+const kErr=e=>{console.error(e);toast('บันทึกไม่สำเร็จ: '+(e&&e.message||e))};
+const kOpt=(o,sel)=>o.map(([k,n])=>`<option value="${k}"${k==sel?' selected':''}>${n}</option>`).join('');
+const kModels=()=>`<datalist id="kml">${[...new Set(S.mk.map(r=>r.md).filter(Boolean))].sort().map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`;
+/* รายชื่อลูกค้าเช่า (ชุดเดียวกับหน้าเบิก) ใช้เป็นตัวเลือกช่องที่มาของเครื่องมือสอง */
+const kRent=()=>{let cu=S.cu;if((!cu||!Object.keys(cu).length)&&typeof DEFCU!=='undefined')cu=JSON.parse(DEFCU);return[...new Set((cu||{})['เช่า']||[])].sort((a,b)=>a.localeCompare(b,'th'))};
+const kSrc=id=>`<datalist id="${id}">${kRent().map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`;
+V.mc=()=>{S.mk=S.mk||[];const PA=XADM(),n=g=>kNow(g).length;
+ v.innerHTML=`<div class="box np"><div class="seg bar" id="kt">${[['used',KN.used+' ('+n('used')+')'],['new',KN.new+' ('+n('new')+')'],['sum','สรุป / ประวัติ']].map(([k,t])=>`<button data-g="${k}" class="${k==KG?'on':''}">${t}</button>`).join('')}</div><div id="kf"></div></div><div id="kl"></div>`;
+ T('#kt').onclick=e=>{const b=e.target.closest('button');if(b){KG=b.dataset.g;V.mc()}};
+ if(KG=='sum')return kSum();
+ if(PA){T('#kf').innerHTML=`<div class="seg bar" id="kio" style="margin-top:12px"><button data-m="in" class="${KM[KG]=='in'?'on':''}">รับเข้า</button><button data-m="out" class="${KM[KG]=='out'?'on':''}">เบิกออก</button></div><div id="kb"></div>`;
+  T('#kio').onclick=e=>{const b=e.target.closest('button');if(b){KM[KG]=b.dataset.m;V.mc()}};
+  KM[KG]=='in'?kInForm():kOutForm()}
+ kList()};
+function kInForm(){const nw=KG=='new';
+ T('#kb').innerHTML=`<form id="ka"><label>รหัสเครื่อง<input id="kc" required autocomplete="off"></label><label>รุ่น<input id="kd" list="kml" required autocomplete="off"></label>${kModels()}<label>ที่มา${nw?'':' (เลือกลูกค้าเช่า หรือพิมพ์เอง)'}<input id="ks" ${nw?'':'list="ksl" placeholder="พิมพ์ชื่อลูกค้าเพื่อค้นหา"'} required autocomplete="off"></label>${nw?'':kSrc('ksl')}${nw?`<label>กำลังจะไป (ชื่อลูกค้าใหม่)<input id="ku" autocomplete="off" placeholder="เว้นว่างได้"></label><label>ประเภทลูกค้า<select id="ky">${kOpt([['','ยังไม่ระบุ'],...KC.map(x=>[x,x])])}</select></label>`:''}<label>สถานะ<select id="kz">${kOpt(Object.entries(KS))}</select></label><div id="ki" class="mut wide" aria-live="polite"></div><div class="wide"><button class="p" id="ko">บันทึกรับเข้า</button></div></form>`;
+ let am='',as='';
+ T('#kc').oninput=()=>{const l=kLast(kKey(T('#kc').value)),o=l&&kOut(l),D=T('#kd'),Z=T('#ks');
+  if(D.value==am)D.value='';if(Z.value==as)Z.value='';am=as='';
+  if(l&&!o)T('#ki').innerHTML=`<span style="color:var(--bad)">รหัสนี้ยังอยู่ในสต็อก (${KN[l.g]}) รับเข้าซ้ำไม่ได้</span>`;
+  else if(o){if(!D.value)D.value=am=l.md;if(!Z.value)Z.value=as=o.cu;T('#ki').textContent=`รหัสนี้เคยเบิกออกไป ${o.cu} (${o.ct}) เมื่อ ${fd(o.d)} จะรับกลับเข้าด้วยรหัสเดิม`}
+  else T('#ki').textContent=''};
+ T('#ka').onsubmit=async e=>{e.preventDefault();const b=T('#ko');if(b.disabled)return;const c=kKey(T('#kc').value),md=T('#kd').value.trim(),src=T('#ks').value.trim(),st1=T('#kz').value,g=KG;
+  if(!c||!md||!src)return toast('กรอกรหัสเครื่อง รุ่น และที่มา');const to=nw?T('#ku').value.trim():'',ct=nw?T('#ky').value:'';b.disabled=true;
+  try{await mkLoad();const l=kLast(c);if(l&&!kOut(l)){b.disabled=false;return toast('รหัส '+c+' ยังอยู่ในสต็อก ('+KN[l.g]+')')}
+   const d=today();await mkPut({id:exId(),ts:Date.now(),d,g,c,md,src,to,ct,st:st1,sl:[{d,s:st1}],outs:[],by:S.user||''});
+   toast('รับเข้า '+c+' แล้ว');if(tab=='mc')V.mc()}catch(x){b.disabled=false;kErr(x)}}}
+function kOutForm(){const g=KG,rd=kNow(g).filter(r=>r.st=='ok').sort((a,b)=>a.c.localeCompare(b.c,'th'));
+ T('#kb').innerHTML=`<form id="ka"><label>เครื่องที่จะเบิก<select id="kc" required><option value="">เลือกเครื่อง</option>${rd.map(r=>`<option value="${esc(r.id)}">${esc(r.c)} · ${esc(r.md)}</option>`).join('')}</select></label><label>ชื่อลูกค้า<input id="ku" required autocomplete="off"></label><label>ประเภทลูกค้า<select id="ky" required>${kOpt([['','เลือกประเภท'],...KC.map(x=>[x,x])])}</select></label><label>หมายเหตุ<input id="kh" autocomplete="off" placeholder="เว้นว่างได้"></label><div class="mut wide">${rd.length?'เบิกได้เฉพาะเครื่องที่สถานะ "พร้อมใช้งาน"':'ยังไม่มีเครื่องที่พร้อมใช้งานให้เบิก'}</div><div class="wide"><button class="p" id="ko">บันทึกเบิกออก</button></div></form>`;
+ T('#kc').onchange=()=>{const r=S.mk.find(x=>x.id==T('#kc').value);T('#ku').value=r&&r.to||'';T('#ky').value=r&&r.ct||''};
+ T('#ka').onsubmit=async e=>{e.preventDefault();const b=T('#ko');if(b.disabled)return;const id=T('#kc').value,cu=T('#ku').value.trim(),ct=T('#ky').value,nt=T('#kh').value.trim();
+  if(!id)return toast('เลือกเครื่องที่จะเบิก');if(!cu||!ct)return toast('กรอกชื่อลูกค้าและประเภท');b.disabled=true;
+  try{await mkLoad();const r=S.mk.find(x=>x.id==id);if(!r||!kIn(r)){toast('เครื่องนี้ไม่อยู่ในสต็อกแล้ว');return V.mc()}if(r.st!='ok'){toast('เครื่องนี้ยังรอปรับปรุง เบิกไม่ได้');return V.mc()}
+   await mkPut({...r,outs:[...(r.outs||[]),{ts:Date.now(),d:today(),cu,ct,nt,by:S.user||''}]});
+   toast('เบิก '+r.c+' ไป '+cu+' แล้ว');if(tab=='mc')V.mc()}catch(x){b.disabled=false;kErr(x)}}}
+function kList(){const g=KG,nw=g=='new',PA=XADM(),out=PA&&KM[g]=='out',all=kNow(g).sort((a,b)=>b.ts-a.ts),w=all.filter(r=>r.st=='wait').length;
+ T('#kl').innerHTML=`<div class="box"><div class="bar"><h2 style="margin:0">${KN[g]}ในสต็อก ${all.length} เครื่อง</h2><span class="mut">พร้อมใช้งาน ${all.length-w} · รอปรับปรุง ${w}</span></div><div class="bar np" style="margin-top:8px"><input id="kq" placeholder="ค้นหารหัส รุ่น ที่มา${nw?' ลูกค้า':''}" style="flex:1;min-width:160px"><select id="kv">${kOpt([['','ทุกสถานะ'],...Object.entries(KS)])}</select></div><div class="tw" style="margin-top:8px"><table><thead><tr><th>รหัสเครื่อง<th>รุ่น<th>ที่มา${nw?'<th>กำลังจะไป<th>ประเภท':''}<th>สถานะ<th>รับเข้า${PA?'<th class="np">':''}</tr></thead><tbody id="kr"></tbody></table></div></div>`;
+ const fill=()=>{const q=T('#kq').value.trim().toLowerCase(),z=T('#kv').value,rs=all.filter(r=>(!z||r.st==z)&&(!q||[r.c,r.md,r.src,r.to].join(' ').toLowerCase().includes(q)));
+  T('#kr').innerHTML=rs.map(r=>`<tr><td><b>${esc(r.c)}</b><td>${esc(r.md)}<td>${esc(r.src)}${nw?`<td>${esc(r.to||'-')}<td>${esc(r.ct||'-')}`:''}<td>${kTag(r.st)}<td>${fd(r.d)}${PA?`<td class="np">${out?(r.st=='ok'?`<button class="p" data-a="pick" data-i="${esc(r.id)}">เลือกเบิก</button>`:'<span class="mut">ต้องพร้อมใช้งานก่อน</span>'):`<button data-a="ed" data-i="${esc(r.id)}">✏ แก้ไข</button>`}`:''}</tr>`).join('')||`<tr><td colspan="${6+(nw?2:0)}" class="mut">${all.length?'ไม่พบเครื่องที่ค้นหา':'ยังไม่มี'+KN[g]+'ในสต็อก'}</td></tr>`};
+ T('#kq').oninput=T('#kv').onchange=fill;fill();
+ T('#kr').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.a=='ed')kEdit(b.dataset.i);else{T('#kc').value=b.dataset.i;T('#kc').onchange();scrollTo({top:0,behavior:'smooth'});T('#ku').focus({preventScroll:true})}}}
+function kEdit(id){const r=S.mk.find(x=>x.id==id),d=T('#dl'),nw=r.g=='new';
+ d.innerHTML=`<h2 style="margin:0;font-size:17px">แก้ไข${KN[r.g]}</h2><form id="ke"><label>รหัสเครื่อง<input id="kec" required value="${esc(r.c)}"></label><label>รุ่น<input id="ked" required value="${esc(r.md)}"></label><label>ที่มา<input id="kes" ${nw?'':'list="kesl"'} autocomplete="off" required value="${esc(r.src)}"></label>${nw?'':kSrc('kesl')}${nw?`<label>กำลังจะไป (ชื่อลูกค้าใหม่)<input id="keu" value="${esc(r.to||'')}" placeholder="เว้นว่างได้"></label><label>ประเภทลูกค้า<select id="key">${kOpt([['','ยังไม่ระบุ'],...KC.map(x=>[x,x])],r.ct||'')}</select></label>`:''}<label>สถานะ<select id="kez">${kOpt(Object.entries(KS),r.st)}</select></label><div class="wide bar"><button class="p" id="keb">บันทึก</button><button type="button" id="kex">ยกเลิก</button></div></form>`;
+ T('#kex').onclick=()=>d.close();
+ T('#ke').onsubmit=async e=>{e.preventDefault();const b=T('#keb');if(b.disabled)return;const c=kKey(T('#kec').value),md=T('#ked').value.trim(),src=T('#kes').value.trim(),z=T('#kez').value;if(!c||!md||!src)return toast('กรอกรหัสเครื่อง รุ่น และที่มา');b.disabled=true;
+  try{await mkLoad();const n=S.mk.find(x=>x.id==id);if(!n||!kIn(n)){d.close();toast('เครื่องนี้ไม่อยู่ในสต็อกแล้ว');return V.mc()}
+   if(c!=n.c&&S.mk.some(x=>x.id!=id&&x.c==c&&kIn(x))){b.disabled=false;return toast('มีรหัส '+c+' อยู่ในสต็อกแล้ว')}
+   await mkPut({...n,c,md,src,to:nw?T('#keu').value.trim():'',ct:nw?T('#key').value:'',st:z,sl:z==n.st?n.sl:[...(n.sl||[]),{d:today(),s:z}]});
+   d.close();toast('บันทึกแล้ว');if(tab=='mc')V.mc()}catch(x){b.disabled=false;kErr(x)}};
+ d.showModal()}
+/* เหตุการณ์ทั้งหมดจากทุกแถว */
+function kEv(){const a=[];S.mk.forEach(r=>{a.push({k:'in',r,d:r.d,ts:r.ts,x:r.x,by:r.by,id:r.id});(r.outs||[]).forEach((o,i)=>a.push({k:'out',r,o,i,d:o.d,ts:o.ts,x:o.x,by:o.by,id:r.id}))});return a.sort((p,q)=>q.ts-p.ts)}
+/* ยอดของเดือน K: ยกมา + รับเข้า - เบิกออก = คงเหลือ */
+function kMon(K,g){const ok=S.mk.filter(r=>!r.x&&(!g||r.g==g)),m=d=>d.slice(0,7),od=r=>{const o=kOut(r);return o?m(o.d):null};
+ const inn=ok.filter(r=>m(r.d)==K),out=ok.filter(r=>od(r)==K),bf=ok.filter(r=>m(r.d)<K&&!(od(r)&&od(r)<K)),left=ok.filter(r=>m(r.d)<=K&&!(od(r)&&od(r)<=K));
+ return{inn,out,bf,left,rent:out.filter(r=>kOut(r).ct=='เช่า').length,sale:out.filter(r=>kOut(r).ct=='ขาย').length,wait:left.filter(r=>kStAt(r,K)=='wait').length}}
+function kMonths(){return[...new Set([today().slice(0,7),...kEv().map(e=>e.d.slice(0,7))])].sort().reverse()}
+function kSum(){const PA=XADM(),ms=kMonths();if(!KF.m||(KF.m!='all'&&!ms.includes(KF.m)))KF.m=ms[0];
+ T('#kl').innerHTML=`<div class="box np"><div class="bar"><select id="km" aria-label="เดือน">${kOpt([...ms.map(k=>[k,fm(k)]),['all','ทุกเดือน']],KF.m)}</select><button class="p" id="kp">🖨 พิมพ์สรุปรายเดือน</button><button id="kx">⬇ ส่งออก Excel</button></div></div><div class="kp" id="kk"></div><div class="box"><h2>ประวัติ</h2><div class="bar np"><select id="kg" aria-label="ชนิดเครื่อง">${kOpt([['all','ทุกเครื่อง'],...Object.entries(KN)],KF.g)}</select><input id="kq" placeholder="ค้นหารหัส รุ่น ลูกค้า ที่มา" style="flex:1;min-width:160px" value="${esc(KF.q)}"></div><div class="tw" style="margin-top:8px"><table><thead><tr><th>วันที่<th>รายการ<th>ชนิด<th>รหัสเครื่อง<th>รุ่น<th>ที่มา / ไปที่<th>ประเภท<th>หมายเหตุ<th>ผู้บันทึก${PA?'<th class="np">':''}</tr></thead><tbody id="kr"></tbody></table></div></div>`;
+ const fill=()=>{KF={m:T('#km').value,g:T('#kg').value,q:T('#kq').value};const q=KF.q.trim().toLowerCase(),K=KF.m=='all'?ms[0]:KF.m;
+  T('#kk').innerHTML=['used','new'].map(g=>{const s=kMon(K,g);return`<div class="k"><span>${KN[g]} · ${fm(K)}</span><b>คงเหลือ ${s.left.length}</b><span>รับเข้า ${s.inn.length} · เบิกออก ${s.out.length}</span></div>`}).join('');
+  const rs=kEv().filter(e=>(KF.m=='all'||e.d.startsWith(KF.m))&&(KF.g=='all'||e.r.g==KF.g)&&(!q||[e.r.c,e.r.md,e.r.src,e.o&&e.o.cu,e.o&&e.o.nt].join(' ').toLowerCase().includes(q)));
+  T('#kr').innerHTML=rs.slice(0,500).map(e=>`<tr class="${e.x?'x':''}"><td>${fd(e.d)}<td><span class="tag ${e.k=='in'?'t2':'t1'}">${e.k=='in'?'รับเข้า':'เบิกออก'}</span><td>${KN[e.r.g]}<td>${esc(e.r.c)}<td>${esc(e.r.md)}<td>${e.k=='in'?esc(e.r.src):'ไป '+esc(e.o.cu)}<td>${esc(e.o?e.o.ct:'')}<td>${esc(e.o&&e.o.nt||'')}<td>${esc(e.by||'')}${PA?`<td class="np">${e.x?'':`<button data-i="${esc(e.id)}" data-o="${e.k=='out'?e.i:''}">ยกเลิก</button>`}`:''}</tr>`).join('')+(rs.length>500?`<tr><td colspan="10" class="mut">แสดง 500 รายการล่าสุดจาก ${nf(rs.length)} เลือกเดือนเพื่อดูรายการก่อนหน้า</td></tr>`:'')||'<tr><td colspan="10" class="mut">ยังไม่มีรายการ</td></tr>'};
+ T('#km').onchange=T('#kg').onchange=T('#kq').oninput=fill;fill();
+ T('#kx').onclick=()=>kXl(KF.m);T('#kp').onclick=()=>kRep(KF.m=='all'?ms[0]:KF.m);
+ T('#kr').onclick=async ev=>{const b=ev.target.closest('button');if(!b||b.disabled)return;if(!b.dataset.ok){b.dataset.ok=1;b.textContent='กดอีกครั้งเพื่อยืนยัน';b.style.color='var(--bad)';setTimeout(()=>{if(b.isConnected&&!b.disabled){delete b.dataset.ok;b.textContent='ยกเลิก';b.style.color=''}},4000);return}
+  b.disabled=true;try{await mkLoad();const r=S.mk.find(x=>x.id==b.dataset.i);if(!r)return V.mc();
+   if(b.dataset.o===''){if(r.x)return V.mc();if(kOut(r)){fill();return toast('ยกเลิกรับเข้าไม่ได้ เพราะเครื่องนี้เบิกออกไปแล้ว ให้ยกเลิกรายการเบิกก่อน')}await mkPut({...r,x:1})}
+   else{const i=+b.dataset.o;if(!r.outs[i]||r.outs[i].x)return V.mc();if(S.mk.some(x=>x.id!=r.id&&!x.x&&x.c==r.c&&x.ts>r.ts)){fill();return toast('ยกเลิกการเบิกไม่ได้ เพราะรหัสนี้ถูกรับเข้าใหม่แล้ว')}await mkPut({...r,outs:r.outs.map((o,j)=>j==i?{...o,x:1}:o)})}
+   toast('ยกเลิกรายการแล้ว');if(tab=='mc')V.mc()}catch(x){b.disabled=false;kErr(x)}}}
+/* ใบสรุปรายเดือนสำหรับพิมพ์ */
+function kRep(K){const ms=kMonths(),G=['used','new'],s=Object.fromEntries(G.map(g=>[g,kMon(K,g)])),A2=kMon(K),cur=K==today().slice(0,7);
+ const by=f=>(a,b)=>f(a)<f(b)?-1:f(a)>f(b)?1:a.c.localeCompare(b.c,'th'),row=(n,x)=>`<td>${n}<td class="n">${x.bf.length}<td class="n">${x.inn.length}<td class="n">${x.out.length}<td class="n">${x.rent}<td class="n">${x.sale}<td class="n">${x.left.length}<td class="n">${x.wait}`;
+ const sec=(t,hd,rs)=>`<h2 style="margin-top:18px">${t}</h2><table><thead><tr>${hd.map(h=>`<th>${h}`).join('')}</tr></thead><tbody>${rs.map(r=>`<tr>${r.map(c=>`<td style="white-space:normal">${c}`).join('')}</tr>`).join('')||`<tr><td colspan="${hd.length}" class="mut">ไม่มีรายการ</td></tr>`}</tbody></table>`;
+ v.innerHTML=`<div class="box tw" style="max-height:none"><div class="bar np"><button id="kbk">กลับ</button><select id="kmm" aria-label="เดือน">${kOpt(ms.map(k=>[k,fm(k)]),K)}</select><button id="kxx">⬇ ส่งออก Excel</button>${XSB()?'<button class="p" id="kpp">🖨 พิมพ์</button>':'<span class="mut">พิมพ์หรือเซฟเป็น PDF ด้วย Export → PDF ของหน้านี้</span>'}</div>
+ <h2 style="margin-top:10px;font-size:18px">${S.co?esc(S.co)+' · ':''}สรุปเครื่องในสต็อก ประจำเดือน ${fm(K)}</h2>
+ <table><thead><tr><th>ชนิดเครื่อง<th class="n">ยกมา<th class="n">รับเข้า<th class="n">เบิกออก<th class="n">ไปเช่า<th class="n">ไปขาย<th class="n">คงเหลือ<th class="n">รอปรับปรุง</tr></thead><tbody>${G.map(g=>`<tr>${row(KN[g],s[g])}</tr>`).join('')}<tr style="font-weight:600">${row('รวม',A2)}</tr></tbody></table>
+ ${sec('รับเข้า ('+A2.inn.length+' เครื่อง)',['วันที่','ชนิด','รหัสเครื่อง','รุ่น','ที่มา'],A2.inn.sort(by(r=>r.d)).map(r=>[fd(r.d),KN[r.g],esc(r.c),esc(r.md),esc(r.src)]))}
+ ${sec('เบิกออก ('+A2.out.length+' เครื่อง)',['วันที่','ชนิด','รหัสเครื่อง','รุ่น','ลูกค้า','ประเภท','หมายเหตุ'],A2.out.sort(by(r=>kOut(r).d)).map(r=>{const o=kOut(r);return[fd(o.d),KN[r.g],esc(r.c),esc(r.md),esc(o.cu),esc(o.ct),esc(o.nt||'')]}))}
+ ${sec((cur?'คงเหลือ ณ วันที่ '+fd(today()):'คงเหลือสิ้นเดือน')+' ('+A2.left.length+' เครื่อง)',['ชนิด','รหัสเครื่อง','รุ่น','ที่มา',...(cur?['กำลังจะไป']:[]),'สถานะ','รับเข้า'],A2.left.sort(by(r=>r.g=='used'?0:1)).map(r=>[KN[r.g],esc(r.c),esc(r.md),esc(r.src),...(cur?[esc(r.to||'')+(r.ct?' ('+esc(r.ct)+')':'')]:[]),KS[kStAt(r,K)],fd(r.d)]))}</div>`;
+ T('#kbk').onclick=()=>{KG='sum';KF.m=K;V.mc()};T('#kxx').onclick=()=>kXl(K);T('#kmm').onchange=()=>kRep(T('#kmm').value);if(T('#kpp'))T('#kpp').onclick=()=>window.print();scrollTo(0,0)}
+/* ส่งออก Excel ตามเดือนที่เลือก (K='all' = ทุกเดือน แยกยอดรายเดือน) */
+function kXl(K){if(!S.mk.length)return toast('ยังไม่มีข้อมูลเครื่องให้ส่งออก');
+ const all=K=='all',ms=all?kMonths().reverse():[K],now=today().slice(0,7),end=all?now:K,cur=end==now,per=all?'ทุกเดือน':fm(K),co=S.co||'ระบบสต็อกอะไหล่';
+ const head=t=>[[co],[t],['ช่วง: '+per+' · ออกรายงาน '+fd(today())],[]],tab1=(n,t,H,b)=>[n,[...head(t),H,...b],{h:4,m:[0,1,2],f:1,n:b.length}];
+ const by=f=>(a,b)=>f(a)<f(b)?-1:f(a)>f(b)?1:a.c.localeCompare(b.c,'th'),pick=k=>ms.flatMap(m=>kMon(m)[k]);
+ const nums=x=>[x.bf.length,x.inn.length,x.out.length,x.rent,x.sale,x.left.length,x.wait],sm=ms.flatMap(m=>[...['used','new'].map(g=>[fm(m),KN[g],...nums(kMon(m,g))]),[fm(m),'รวม',...nums(kMon(m))]]);
+ const inn=pick('inn').sort(by(r=>r.d)),out=pick('out').sort(by(r=>kOut(r).d)),left=kMon(end).left.sort(by(r=>r.g=='used'?0:1));
+ const ev=kEv().filter(e=>all||e.d.startsWith(K)).reverse();
+ xl('เครื่องในสต็อก '+per,[
+  tab1('สรุป','สรุปเครื่องในสต็อก',['เดือน','ชนิดเครื่อง','ยกมา','รับเข้า','เบิกออก','ไปเช่า','ไปขาย','คงเหลือ','รอปรับปรุง'],sm),
+  tab1('รับเข้า','รับเข้า ('+inn.length+' เครื่อง)',['วันที่','ชนิดเครื่อง','รหัสเครื่อง','รุ่น','ที่มา','ผู้บันทึก'],inn.map(r=>[fd(r.d),KN[r.g],r.c,r.md,r.src,r.by||''])),
+  tab1('เบิกออก','เบิกออก ('+out.length+' เครื่อง)',['วันที่','ชนิดเครื่อง','รหัสเครื่อง','รุ่น','ลูกค้า','ประเภท','หมายเหตุ','ผู้บันทึก'],out.map(r=>{const o=kOut(r);return[fd(o.d),KN[r.g],r.c,r.md,o.cu,o.ct,o.nt||'',o.by||'']})),
+  tab1('คงเหลือ',(cur?'คงเหลือ ณ วันที่ '+fd(today()):'คงเหลือสิ้นเดือน '+fm(end))+' ('+left.length+' เครื่อง)',['ชนิดเครื่อง','รหัสเครื่อง','รุ่น','ที่มา',...(cur?['กำลังจะไป','ประเภทลูกค้า']:[]),'สถานะ','วันที่รับเข้า'],left.map(r=>[KN[r.g],r.c,r.md,r.src,...(cur?[r.to||'',r.ct||'']:[]),KS[kStAt(r,end)],fd(r.d)])),
+  tab1('ประวัติ','ประวัติทั้งหมด '+ev.length+' รายการ (รวมที่ยกเลิก)',['วันที่','รายการ','ชนิดเครื่อง','รหัสเครื่อง','รุ่น','ที่มา / ไปที่','ประเภท','หมายเหตุ','ผู้บันทึก','สถานะรายการ'],ev.map(e=>[fd(e.d),e.k=='in'?'รับเข้า':'เบิกออก',KN[e.r.g],e.r.c,e.r.md,e.o?e.o.cu:e.r.src,e.o?e.o.ct:'',e.o&&e.o.nt||'',e.by||'',e.x?'ยกเลิกแล้ว':'']))])}
 const newQ=()=>({cust:'',date:today(),lines:[],disc:0,vat:false});
 V.qt=()=>{
  S.qd=S.qd||newQ();S.qs=S.qs||[];S.co=S.co||'';
@@ -549,7 +666,7 @@ async function boot(){
   if(ADM&&!Object.keys(S.items).length)return importView();
   go('ov')
  }catch(e){T('#nav').innerHTML='';v.innerHTML=`<div class="box"><p>โหลดข้อมูลไม่สำเร็จ: ${esc(e&&e.message||e)}</p><button id="rt" class="p">ลองใหม่</button></div>`;T('#rt').onclick=boot}}
-async function refresh(quiet){if(!UID||!SNAP)return;try{await QU;await loadAll();if(['ov','st','hx'].includes(tab)||tab=='ex'&&!quiet)go(tab);if(!quiet)toast('โหลดข้อมูลล่าสุดแล้ว')}catch(e){if(!quiet)toast('โหลดข้อมูลไม่สำเร็จ')}}
+async function refresh(quiet){if(!UID||!SNAP)return;try{await QU;await loadAll();if(['ov','st','hx'].includes(tab)||['ex','mc'].includes(tab)&&!quiet)go(tab);if(!quiet)toast('โหลดข้อมูลล่าสุดแล้ว')}catch(e){if(!quiet)toast('โหลดข้อมูลไม่สำเร็จ')}}
 T('#rf').onclick=()=>refresh();T('#pr').onclick=()=>window.print();T('#lo').onclick=()=>sb.auth.signOut().then(()=>location.reload());
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&['ov','st','hx'].includes(tab)&&!T('#dl').open)refresh(true)});
 boot();
